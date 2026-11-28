@@ -497,6 +497,49 @@ steps:
       - "Line 2: `\"-\".join(words)`."
       - "Line 3: start with `longest = words[0]` and keep a word only when `len(w) > len(longest)`."
 
+  # THEORY: more tools -----------------------------------------------------
+  - id: more-tools
+    type: theory
+    objective: O2
+    title: Find, check, and character codes
+    body: |
+      ## Find a part
+
+      `find` gives the index where a part starts, or `-1` when the part is
+      not in the text. `rfind` searches from the right, so it gives the
+      **last** place. A second value starts the search at that index.
+
+      `index` is like `find`, but a missing part stops the program with a
+      `ValueError`. So use `find` when the part may be missing.
+
+      ## Check every character
+
+      These methods answer `True` or `False` for the whole text:
+
+      - `isdigit()`: only digits. `"42".isdigit()` is `True`, but
+        `"4.2"` and `"-3"` are `False`: a point and a minus are not digits.
+      - `isalpha()`: only letters. `isalnum()`: only letters and digits.
+      - `isupper()`, `islower()`: all letters are capitals, or all small.
+      - `isspace()`: only spaces, tabs and new lines.
+
+      `isdecimal()` is a stricter `isdigit()`; for normal digits they agree.
+
+      ## Character codes
+
+      Every character has a number, its **code**. `ord("A")` is `65`, and
+      `chr(65)` is `"A"`. The letters follow each other: `ord("B")` is 66.
+    keys:
+      - code: 's.find("a")'
+        means: "The first index of `a`, or `-1`."
+      - code: 's.rfind("a")'
+        means: "The last index of `a`, or `-1`."
+      - code: 's.index("a")'
+        means: "Like `find`, but a `ValueError` when it is missing."
+      - code: '"42".isdigit()'
+        means: "`True`: only digits. `\"4.2\"` gives `False`."
+      - code: 'ord("A")    chr(65)'
+        means: "Character to code (`65`), code to character (`'A'`)."
+
   # 11. QUIZ -----------------------------------------------------------------
   - id: quiz
     type: quiz
@@ -681,8 +724,8 @@ review:
     id: r-numeric
     objective: O2
     code: |
-      print("42".isdecimal(), "²".isdecimal(), "²".isdigit(), "½".isnumeric())
-    explain: "`isdecimal` is the strictest: only 0 to 9 (and the same digits of other scripts). `²` is a digit but not decimal. `½` is numeric, but not a digit."
+      print("42".isdigit(), "4.2".isdigit(), "-3".isdigit(), "42".isdecimal())
+    explain: "Only digits give `True`. A point or a minus is not a digit, so `4.2` and `-3` give `False`. For normal digits, `isdecimal` agrees with `isdigit`."
   - kind: predict
     id: r-find-rfind
     objective: O2
@@ -810,52 +853,59 @@ extra:
     objective: O2
     title: Count the kinds of characters
     prompt: |
-      **Write `kinds(text)`**: it gives back a dictionary with how many
-      characters of the text are capital letters, small letters, digits,
-      spaces and others. Use the `is...()` methods of texts.
+      **Count the characters of `text`** in the dictionary `counts`: how
+      many are capital letters, small letters, digits, spaces and others.
+      Use the `is...()` methods of texts. Then print `counts`.
 
       ```text
       {'upper': 2, 'lower': 8, 'digit': 4, 'space': 2, 'other': 2}
       ```
+    given: |
+      text = "Hello World 2026!?"
     starter: |
-      # Your function here.
+      # text already exists.
+      counts = {"upper": 0, "lower": 0, "digit": 0, "space": 0, "other": 0}
+      # Your loop here.
 
-
-      print(kinds("Hello World 2026!?"))
+      print(counts)
     solution: |
-      def kinds(text):
-          counts = {"upper": 0, "lower": 0, "digit": 0, "space": 0, "other": 0}
-          for char in text:
-              if char.isupper():
-                  counts["upper"] += 1
-              elif char.islower():
-                  counts["lower"] += 1
-              elif char.isdigit():
-                  counts["digit"] += 1
-              elif char.isspace():
-                  counts["space"] += 1
-              else:
-                  counts["other"] += 1
-          return counts
-
-
-      print(kinds("Hello World 2026!?"))
+      counts = {"upper": 0, "lower": 0, "digit": 0, "space": 0, "other": 0}
+      for char in text:
+          if char.isupper():
+              counts["upper"] += 1
+          elif char.islower():
+              counts["lower"] += 1
+          elif char.isdigit():
+              counts["digit"] += 1
+          elif char.isspace():
+              counts["space"] += 1
+          else:
+              counts["other"] += 1
+      print(counts)
     after: >-
       The `is...()` methods work for every alphabet: `"É".isupper()` and
       `"٣".isdigit()` are True too. Checking ranges like `"A" <= c <= "Z"`
       would miss them.
+    cases:
+      - {}
+      - label: "`text` has letters of other languages and a tab"
+        setup: |
+          text = "Ünï\t-"
+      - label: "`text` is empty"
+        setup: |
+          text = ""
     checks:
-      - expr: "callable(ns.get('kinds')) and kinds('Hello World 2026!?') == {'upper': 2, 'lower': 8, 'digit': 4, 'space': 2, 'other': 2}"
+      - expr: "isinstance(ns.get('counts'), dict) and counts == {'upper': sum(c.isupper() for c in text), 'lower': sum(c.islower() for c in text), 'digit': sum(c.isdigit() for c in text), 'space': sum(c.isspace() for c in text), 'other': sum(not (c.isupper() or c.islower() or c.isdigit() or c.isspace()) for c in text)}"
         pass: "It counts each kind of character"
         hint: "Loop over the text and test `isupper`, `islower`, `isdigit`, `isspace` in turn."
-      - expr: "callable(ns.get('kinds')) and kinds('') == {'upper': 0, 'lower': 0, 'digit': 0, 'space': 0, 'other': 0} and kinds('Ünï\t-') == {'upper': 1, 'lower': 2, 'digit': 0, 'space': 1, 'other': 1}"
-        pass: "It works for an empty text, letters of other languages and tabs"
-        hint: "Start every count at 0, and use the methods, not ranges of letters."
       - expr: "sum(src.count(m) for m in ('isupper', 'islower', 'isdigit', 'isspace')) >= 4"
         pass: "It uses the `is...()` methods"
         hint: "`char.isupper()`, `char.islower()`, `char.isdigit()`, `char.isspace()`."
+      - expr: "lines[-1:] == [str(counts)]"
+        pass: "It prints `counts`"
+        hint: "Keep `print(counts)` at the end."
     hints:
-      - "Start with a dictionary of five counts, all 0."
+      - "`for char in text:` gives one character in each round."
       - "`if char.isupper(): ... elif char.islower(): ...` and so on."
       - "Everything else goes to `\"other\"` in the `else`."
   - id: x-positions
@@ -864,51 +914,53 @@ extra:
     objective: O2
     title: Every place of a word
     prompt: |
-      **Replace the two `___`**: `positions(text, word)` gives every index
-      where `word` starts. `find` with a second value in the brackets starts
-      the search there, so the loop goes on after each match.
+      **Replace the two `___`**, so that `found` holds every index where
+      `word` starts in `text`. `find` with a second value in the brackets
+      starts the search there, so the loop goes on after each match.
 
       ```text
       [0, 7, 14]
-      []
       ```
+    given: |
+      text = "tea is tea is tea"
+      word = "tea"
     starter: |
-      def positions(text, word):
-          found = []
-          start = text.find(word)
-          while start != ___:
-              found.append(start)
-              start = text.find(word, ___)
-          return found
-
-
-      print(positions("tea is tea is tea", "tea"))
-      print(positions("coffee", "tea"))
+      found = []
+      start = text.find(word)
+      while start != ___:
+          found.append(start)
+          start = text.find(word, ___)
+      print(found)
     solution: |
-      def positions(text, word):
-          found = []
-          start = text.find(word)
-          while start != -1:
-              found.append(start)
-              start = text.find(word, start + 1)
-          return found
-
-
-      print(positions("tea is tea is tea", "tea"))
-      print(positions("coffee", "tea"))
+      found = []
+      start = text.find(word)
+      while start != -1:
+          found.append(start)
+          start = text.find(word, start + 1)
+      print(found)
     after: >-
       `find` gives `-1` when nothing is found, which ends the loop. With
-      `index` you would need `try`, because it raises a `ValueError`.
+      `index`, the last search would stop the program with a `ValueError`.
+    cases:
+      - {}
+      - label: "`text` is coffee"
+        setup: |
+          text = "coffee"
+          word = "tea"
+      - label: "`text` is aaaa and `word` is aa"
+        setup: |
+          text = "aaaa"
+          word = "aa"
     checks:
-      - expr: "callable(ns.get('positions')) and positions('tea is tea is tea', 'tea') == [0, 7, 14] and positions('coffee', 'tea') == []"
+      - expr: "err is None and found == [i for i in range(len(text)) if text.startswith(word, i)]"
         pass: "It finds every place, or none"
         hint: "The loop stops at `-1`; search again from `start + 1`."
-      - expr: "callable(ns.get('positions')) and positions('aaaa', 'aa') == [0, 1, 2]"
-        pass: "Matches that overlap are found too"
-        hint: "Start the next search one place after the last match: `start + 1`."
-      - expr: "lines == ['[0, 7, 14]', '[]']"
-        pass: "It prints both lists"
-        hint: "Keep the two prints."
+        misconceptions:
+          - when: "text == 'aaaa' and ns.get('found') == [0, 2]"
+            say: "Matches that overlap count too. Start the next search one place after the last match: `start + 1`."
+      - expr: "lines[-1:] == [str(found)]"
+        pass: "It prints `found`"
+        hint: "Keep the print."
     hints:
       - "What does `find` give when there is no match?"
       - "`-1`."

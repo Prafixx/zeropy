@@ -68,6 +68,9 @@ steps:
       One rule is the same in all forms: **the stop value is not included.**
       So `range(5)` gives five values, and the block runs five times.
 
+      After the loop, the name keeps the last value: after
+      `for n in range(5):`, `n` is 4.
+
       ## A text is a row too
 
       `for` also walks through a text: one character in each round.
@@ -529,16 +532,18 @@ steps:
         id: q-continue
         objective: O2
         code: |
-          for word in ["tea", "", "jam"]:
-              if word == "":
+          for c in "a-b":
+              if c == "-":
                   continue
-              print(word)
+              print(c)
         explain: >-
-          The empty word makes `continue` skip the rest of its round, so it
-          prints nothing. The loop goes on with `jam`.
+          In the round of `-`, `continue` skips the rest of the round, so it
+          prints nothing. The loop goes on with `b`.
         misconceptions:
-          - answer: "tea"
-            say: "`continue` skips only one round. The loop goes on with the next word."
+          - answer: "a"
+            say: "`continue` skips only one round. The loop goes on with the next character."
+          - answer: "a\n-\nb"
+            say: "In the round of `-`, `continue` jumps over the `print`."
 
   # 11. REVIEW ---------------------------------------------------------------
   - id: review

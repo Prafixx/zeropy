@@ -234,6 +234,10 @@ steps:
       print(f"total = {total}")
       ```
 
+      The cause of a mistake can also be on an **earlier** line. For
+      example, the line in the message divides by `groups`, but the line
+      that gave `groups` the value 0 is above it.
+
       A new error message after a change is good news: the first mistake
       is gone.
     keys:

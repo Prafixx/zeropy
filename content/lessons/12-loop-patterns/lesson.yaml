@@ -74,6 +74,14 @@ steps:
 
       The start value must be before the loop. Inside the loop, it would
       start again in every round.
+
+      For the biggest or the smallest value, start with the first value of
+      the list, not with 0. If every value is below zero, a start of 0
+      would win, and 0 is not in the list.
+
+      Do not take values out of a list while a `for` loop walks through
+      it. When a value leaves, the next one moves into its place, and the
+      loop jumps over it. Build a new list instead.
     keys:
       - code: "total = 0"
         means: "**Total**. In the loop: `total = total + x`."
@@ -306,6 +314,8 @@ steps:
       The total, the biggest and the smallest value are so common that
       Python has them ready. Use them: they are shorter, and they cannot
       have a mistake in the start value.
+      `max` and `min` also take values directly: `max(4, 9)` is 9, and
+      `min(3, n)` is the smaller of 3 and `n`.
 
       You still need your own loop when the rule is your own: count only
       some values, keep only some values, or find the "best" value by a
@@ -313,6 +323,12 @@ steps:
 
       Knowing the pattern helps you also with the shortcuts: `max([])` of
       an empty list gives an error for the same reason as `names[0]` did.
+
+      Do not use `sum`, `max`, `min` or `len` as the name of a variable.
+      After `sum = 0`, the name `sum` holds a number, the shortcut is gone,
+      and `sum(prices)` stops with
+      `TypeError: 'int' object is not callable`: you cannot put brackets
+      after a number to run it, as you do with `sum( )`.
 
       ## Count the rounds: `enumerate`
 
@@ -344,6 +360,8 @@ steps:
         means: "The biggest value: `5`."
       - code: "min([3, 5, 2])"
         means: "The smallest value: `2`."
+      - code: "min(3, n)"
+        means: "Also with values in the brackets: the smaller of 3 and `n`."
       - code: "sum(nums) / len(nums)"
         means: "The average."
       - code: "enumerate(names)"

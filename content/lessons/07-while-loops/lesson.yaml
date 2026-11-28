@@ -78,6 +78,9 @@ steps:
 
       Without the change, the loop never stops.
 
+      The change has a short form: `n += 1` means `n = n + 1`. In the same
+      way, `n -= 1` takes 1 away, and `n *= 2` doubles `n`.
+
       ## Stop early with `break`
 
       `break` ends the loop at once, even if the condition is still `True`.

@@ -57,6 +57,22 @@ steps:
       Programmers often write both steps on one line:
       `age = int(input("Age? "))`. Python works from the inside to the outside.
 
+      ## When a conversion fails
+
+      `int()` reads only whole numbers: `int("ten")` and `int("3.5")` stop
+      with a **`ValueError`**. The type is right (text), but this value
+      cannot be changed. The end of the message shows the value:
+
+      ```text
+      ValueError: invalid literal for int() with base 10: 'ten'
+      ```
+
+      `float()` reads numbers with and without a point: `float("3")` is `3.0`.
+
+      Python shows text in messages with single quotes, like `'ten'`.
+      Single quotes and double quotes both make text: `'ten'` is the same
+      as `"ten"`.
+
       ## Round a number
 
       `round(x)` gives the nearest whole number. `round(x, 2)` keeps two
@@ -80,6 +96,8 @@ steps:
         means: 'Number to text: `"12"`.'
       - code: 'int("ten")'
         means: "Not possible. Python stops with a `ValueError`."
+      - code: 'int("3.5")'
+        means: "Also a `ValueError`. Use `float()` for decimals."
       - code: "round(3.14159, 2)"
         means: "Round to two decimals: `3.14`."
 

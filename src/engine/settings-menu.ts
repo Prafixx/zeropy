@@ -28,22 +28,33 @@ const THEME: { value: ThemePref; label: string; note: string }[] = [
 
 /** `side`: the labeled button at the foot of the sidebar; its menu opens beside it. */
 export function settingsButton(options: { side?: boolean } = {}): HTMLElement {
-  const menu = h('div', { class: `menu${options.side ? ' menu-side' : ''}`, hidden: true, role: 'dialog', 'aria-label': 'Settings' });
+  const menu = h('div', { class: `menu menu-panel${options.side ? ' menu-side' : ''}`, hidden: true, role: 'dialog', 'aria-label': 'Settings' });
   const toggle = options.side
     ? h('button', { type: 'button', class: 'side-link', 'aria-expanded': 'false' }, icon('gear', 20), h('span', { class: 'side-label' }, 'Settings'))
     : h('button', { type: 'button', class: 'icon-btn', 'aria-label': 'Settings', 'aria-expanded': 'false' }, icon('gear', 20));
   const wrap = h('div', { class: 'menu-wrap' }, toggle, menu);
 
-  /** A segmented control: real radio buttons, drawn as one row of segments. */
-  function group<T extends string>(title: string, name: string, options: { value: T; label: string; note: string }[], current: T, onPick: (v: T) => void): HTMLElement {
+  /** One row of a card: the name on the left; on the right a segmented
+   *  control (real radio buttons, drawn as one row of segments) and a note. */
+  function group<T extends string>(
+    title: string,
+    name: string,
+    options: { value: T; label: string; note: string }[],
+    current: T,
+    onPick: (v: T) => void,
+    extra: HTMLElement | null = null,
+  ): HTMLElement {
     const note = h('p', { class: 'menu-note' }, options.find((o) => o.value === current)?.note ?? '');
     return h(
       'fieldset',
-      { class: 'menu-group menu-card' },
-      h('legend', null, title),
+      { class: 'menu-row' },
+      h('legend', { class: 'menu-row-label' }, title),
       h(
         'div',
-        { class: 'segmented' },
+        { class: 'menu-row-body' },
+        h(
+          'div',
+          { class: 'segmented' },
         ...options.map((option) => {
           const input = h('input', { type: 'radio', name, value: option.value, class: 'sr-only' }) as HTMLInputElement;
           input.checked = option.value === current;
@@ -52,65 +63,76 @@ export function settingsButton(options: { side?: boolean } = {}): HTMLElement {
             onPick(option.value);
           });
           return h('label', { class: 'segment' }, input, h('span', null, option.label));
-        }),
+          }),
+        ),
+        note,
+        extra,
       ),
-      note,
     );
   }
 
   function render(): void {
     const settings = getSettings();
-    const parts = [
-      group('Graphics', 'graphics', GRAPHICS, settings.graphics, (graphics) => setSettings({ graphics })),
-      reducedMotion() ? h('p', { class: 'menu-note menu-note-info' }, 'Reduced motion is on: scenes use 2D.') : null,
+    const look = h(
+      'section',
+      { class: 'menu-card menu-look', 'aria-labelledby': 'menu-look-title' },
+      h('h3', { class: 'kicker menu-card-title', id: 'menu-look-title' }, 'Look and motion'),
+      group(
+        'Graphics',
+        'graphics',
+        GRAPHICS,
+        settings.graphics,
+        (graphics) => setSettings({ graphics }),
+        reducedMotion() ? h('p', { class: 'menu-note menu-note-info' }, 'Reduced motion is on: scenes use 2D.') : null,
+      ),
       group('Motion', 'motion', MOTION, settings.motion, (motion) => {
         setSettings({ motion });
         render();
       }),
       group('Colors', 'theme', THEME, settings.theme, (theme) => setSettings({ theme })),
+    );
+    const progress = h(
+      'fieldset',
+      { class: 'menu-card' },
+      h('legend', { class: 'kicker menu-card-title' }, 'My progress'),
       h(
-        'fieldset',
-        { class: 'menu-group menu-card' },
-        h('legend', null, 'My progress'),
-        h(
-          'div',
-          { class: 'menu-actions' },
-          h('button', { type: 'button', class: 'btn btn-small', onclick: () => exportProgress() }, icon('download', 16), h('span', { class: 'btn-label' }, 'Save a copy')),
-          h('button', { type: 'button', class: 'btn btn-small', onclick: () => pickProgressFile() }, icon('upload', 16), h('span', { class: 'btn-label' }, 'Load a copy')),
-        ),
-        h('p', { class: 'menu-note' }, 'Keep a copy, or move your progress to another computer.'),
-        h(
-          'button',
-          {
-            type: 'button',
-            class: 'btn btn-ghost btn-small menu-reset',
-            onclick: async () => {
-              close();
-              const ok = await confirmDialog({
-                title: 'Delete all progress?',
-                body: [
-                  'Your lessons, review cards, mistakes and saved code on this device are deleted. Your settings stay.',
-                  'This cannot be undone. Save a copy to a file first if you may want it back.',
-                ],
-                confirm: 'Delete my progress',
-                danger: true,
-              });
-              if (ok) {
-                resetProgress();
-                window.location.hash = '#/';
-                window.location.reload();
-              }
-            },
-          },
-          h('span', { class: 'btn-label' }, 'Reset my progress'),
-        ),
+        'div',
+        { class: 'menu-actions' },
+        h('button', { type: 'button', class: 'btn btn-plain btn-small', onclick: () => exportProgress() }, icon('download', 16), h('span', { class: 'btn-label' }, 'Save a copy')),
+        h('button', { type: 'button', class: 'btn btn-plain btn-small', onclick: () => pickProgressFile() }, icon('upload', 16), h('span', { class: 'btn-label' }, 'Load a copy')),
       ),
-      updateBlock(),
-    ];
-    // Two columns of cards: how ZeroPy looks and moves; then the progress
-    // and the version. A title bar on top, with a way to close it.
-    const [graphics, motionNote, motion, colors, progress, about] = parts;
-    about?.classList.add('menu-card');
+      h('p', { class: 'menu-note' }, 'Keep a copy, or move your progress to another computer.'),
+      h(
+        'button',
+        {
+          type: 'button',
+          class: 'btn btn-ghost btn-small menu-reset menu-foot',
+          onclick: async () => {
+            close();
+            const ok = await confirmDialog({
+              title: 'Delete all progress?',
+              body: [
+                'Your lessons, review cards, mistakes and saved code on this device are deleted. Your settings stay.',
+                'This cannot be undone. Save a copy to a file first if you may want it back.',
+              ],
+              confirm: 'Delete my progress',
+              danger: true,
+            });
+            if (ok) {
+              resetProgress();
+              window.location.hash = '#/';
+              window.location.reload();
+            }
+          },
+        },
+        h('span', { class: 'btn-label' }, 'Reset my progress'),
+      ),
+    );
+    const about = updateBlock();
+    about.className = 'menu-card menu-about';
+    about.querySelector('legend')?.classList.add('kicker', 'menu-card-title');
+    about.querySelector('.btn')?.classList.add('menu-foot');
+    // A title bar; one card for the look, then two cards side by side.
     const shut = h('button', { type: 'button', class: 'icon-btn menu-close', 'aria-label': 'Close the settings', title: 'Close' }, icon('close', 16));
     shut.addEventListener('click', () => {
       close();
@@ -118,12 +140,7 @@ export function settingsButton(options: { side?: boolean } = {}): HTMLElement {
     });
     menu.replaceChildren(
       h('header', { class: 'menu-head' }, h('h2', { class: 'menu-title' }, 'Settings'), shut),
-      h(
-        'div',
-        { class: 'menu-cols' },
-        h('div', { class: 'menu-col' }, h('span', { class: 'kicker menu-kicker' }, 'Look and motion'), ...[graphics, motionNote, motion, colors].filter((p): p is HTMLElement => p !== null)),
-        h('div', { class: 'menu-col' }, h('span', { class: 'kicker menu-kicker' }, 'Progress and version'), ...[progress, about].filter((p): p is HTMLElement => p !== null)),
-      ),
+      h('div', { class: 'menu-body' }, look, h('div', { class: 'menu-pair' }, progress, about)),
     );
   }
 

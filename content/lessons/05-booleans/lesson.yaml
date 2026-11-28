@@ -59,8 +59,16 @@ steps:
       - One sign, `=`, **stores** a value.
       - Two signs, `==`, **ask** if two values are equal.
 
+      A line like `done = count = 10` uses one sign twice: it stores 10 in
+      `count` **and** in `done`. So a missing `=` often gives no error, only
+      a wrong value.
+
       Text is equal only when every character is the same. Capital letters
       matter.
+
+      Numbers are equal when their value is the same: `3 == 3.0` is `True`.
+      A text is never equal to a number: `"5" == 5` is `False`, with no
+      error.
     keys:
       - code: "a == b"
         means: "Is `a` equal to `b`?"
@@ -161,6 +169,12 @@ steps:
       English words, and they mean the same in Python.
 
       Python computes the comparisons first, then `not`, then `and`, then `or`.
+      Round brackets make the order clear: in `not (3 > 1)`, Python computes
+      `3 > 1` first.
+
+      Each side of `and` and `or` must be a full question. Write
+      `day == "Sat" or day == "Sun"`. The short form `day == "Sat" or "Sun"`
+      does not work: it is always true.
     keys:
       - code: "a and b"
         means: "`True` only when **both** are `True`."

@@ -399,11 +399,24 @@ steps:
 
       Use `deepcopy` when a list (or a dict) holds lists or dicts that may
       change. For a list of numbers or texts, `copy()` is enough.
+
+      ## Repeat a list with `*`
+
+      Like text, a list can be repeated: `[0] * 3` is `[0, 0, 0]`. But
+      `[[0] * 3] * 3` repeats **one** inner list three times: the grid has
+      three names for the same row, so a change shows in every row. Make
+      each row new, with a loop:
+
+      ```python
+      grid = [[0] * 3 for row in range(3)]
+      ```
     keys:
       - code: "a_list.copy()"
         means: "A new outer list. The lists inside are shared."
       - code: "copy.deepcopy(x)"
         means: "A copy of everything, all the way down."
+      - code: "[0] * 3"
+        means: "A list repeated: `[0, 0, 0]`."
 
   - id: predict-deep
     type: predict

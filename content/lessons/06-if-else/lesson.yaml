@@ -70,8 +70,20 @@ steps:
       - The lines of the block start with **4 spaces**. The editor adds them
         after a colon when you press Enter.
 
-      The block ends where the spaces end. Here `goodbye` is printed in
-      every case, because that line is not in the block.
+      The lines under the question that start with 4 spaces are its
+      **block**. The block ends where the spaces end. Here `goodbye` is
+      printed in every case, because that line is not in the block.
+
+      In a chain of `if`, `elif` and `else`, only the first block with a
+      True answer runs. A new `if` starts a new chain: Python asks its
+      question too.
+
+      ## When the form is wrong
+
+      - No spaces under the question: `IndentationError: expected an
+        indented block`. Add 4 spaces to the lines of the block.
+      - No colon: `SyntaxError: expected ':'`. Add `:` at the end of the
+        line with `if`, `elif` or `else`.
     keys:
       - code: "if x > 0:"
         means: "The first question. Always the start."
@@ -79,6 +91,8 @@ steps:
         means: "Another question. Asked only when all answers before were False. You can have many."
       - code: "else:"
         means: "No question. Its block runs when every answer was False. Always the end."
+      - code: "IndentationError"
+        means: "The spaces at the start of a line are wrong."
 
   # 3. PREDICT ---------------------------------------------------------------
   - id: predict-skip

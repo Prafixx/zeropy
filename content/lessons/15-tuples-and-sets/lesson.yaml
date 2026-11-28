@@ -59,8 +59,16 @@ steps:
 
       To get a different tuple, make a new one.
 
+      The brackets can be left out: `a, b = 1, 2` makes the tuple `(1, 2)`
+      and unpacks it at once.
+
+      A tuple with **one** value needs a comma: `("stop",)`. Without the
+      comma, `("stop")` is only the text `"stop"` in brackets.
+
       **Unpacking** puts the values of a tuple into names, in order. The
-      number of names must be equal to the number of values.
+      number of names must be equal to the number of values. If not,
+      Python stops with a `ValueError`, for example
+      `too many values to unpack`.
     keys:
       - code: "point = (3, 5)"
         means: "A tuple with two values."
@@ -169,8 +177,8 @@ steps:
       - **Is this value in the group?** `in` gives the answer fast, also
         for a very big set.
 
-      A set has no index, because it has no order. Python can show its
-      values in any order. To show them in order, use `sorted()`: it gives a
+      A set has no index, because it has no order: `s[0]` stops with a
+      `TypeError`. Python can show its values in any order. To show them in order, use `sorted()`: it gives a
       new sorted **list**.
     keys:
       - code: '{"red", "blue"}'

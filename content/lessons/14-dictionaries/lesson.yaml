@@ -163,7 +163,13 @@ steps:
       - Use `get`. It gives a default value when the key does not exist.
 
       A `for` loop over a dictionary gives the **keys**, in order. Use each
-      key to read its value.
+      key to read its value. To get each key **with** its value, use
+      `items()` and two names, as with `enumerate`:
+
+      ```python
+      for name, age in ages.items():
+          print(name, age)
+      ```
     keys:
       - code: 'd["tea"] = 3'
         means: "Adds the pair, or changes the value if the key exists."
@@ -175,6 +181,10 @@ steps:
         means: "The value, or `0` when the key does not exist."
       - code: "for key in d:"
         means: "One round for each key. The value is `d[key]`."
+      - code: "for k, v in d.items():"
+        means: "One round for each pair: the key and its value."
+      - code: "d.values()"
+        means: "Only the values, for example for `sum(d.values())`."
 
   # 6. DRILL -----------------------------------------------------------------
   - id: drill

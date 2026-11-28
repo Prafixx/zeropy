@@ -50,12 +50,14 @@ steps:
     body: |
       ## `print(value)`
 
-      `print` is an instruction. It shows the value between the brackets on the screen.
+      `print` is an instruction. It shows the value between its round
+      brackets `( )` on the screen. A **value** is one piece of data, for
+      example a text or a number.
 
       There are two kinds of value in this lesson:
 
-      - **Text** is written in quotes. Python shows it exactly as you wrote it.
-      - **Numbers** have no quotes. Python can compute with them.
+      - **Text** is written in quotes. Python shows it exactly as you wrote it, without the quotes.
+      - **Numbers** have no quotes. Python can compute with them: `+` adds, `-` subtracts, `*` multiplies.
 
       Write one instruction on each line.
 
@@ -79,6 +81,8 @@ steps:
         means: "Python computes first. Shows `5`."
       - code: 'print("2 + 3")'
         means: "Quotes make it text. Shows `2 + 3`."
+      - code: "print(24 * 60)"
+        means: "`*` multiplies. Shows `1440`."
       - code: "# a note"
         means: "A comment: Python skips it."
 
@@ -225,7 +229,47 @@ steps:
       - "No quotes, or Python will not compute."
       - "Write `print(7 * 24)`."
 
-  # 7. EXERCISE: debug -------------------------------------------------------
+  # 7. THEORY: error messages ------------------------------------------------
+  - id: errors
+    type: theory
+    objective: O4
+    title: An error message is help
+    body: |
+      ## Read it from the bottom
+
+      When Python cannot run a line, it stops and shows an **error
+      message**. For example:
+
+      ```text
+      Traceback (most recent call last):
+        File "main.py", line 2, in <module>
+          prnt("Loading")
+          ^^^^
+      NameError: name 'prnt' is not defined. Did you mean: 'print'?
+      ```
+
+      - The **last line** names the kind of error, then the problem.
+        Sometimes Python even suggests a fix: "Did you mean".
+      - Above it you see the **line number**, the line itself, and `^^^^`
+        under the part that is wrong.
+
+      ## Two kinds of error
+
+      - **`SyntaxError`**: Python cannot read the code. For example, a quote
+        or a bracket is missing. Python runs **nothing**, not even line 1.
+      - **`NameError`**: Python meets a word it does not know, for example
+        `prnt`. The lines **before** it run, then Python stops.
+
+      Capital letters count: `Print` is a different word from `print`.
+      Text in quotes is also called a **string**, so a message about a
+      "string" is about a text.
+    keys:
+      - code: "SyntaxError"
+        means: "Python cannot read the code. Nothing runs."
+      - code: "NameError"
+        means: "An unknown word. The lines before it run."
+
+  # 8. EXERCISE: debug -------------------------------------------------------
   - id: ex-bugs
     type: exercise
     fade: debug
@@ -263,7 +307,7 @@ steps:
       - "After the first fix, run again. Now Python stops at line 2."
       - "Line 2: the instruction is `print`. One letter is missing."
 
-  # 8. EXERCISE: independent -------------------------------------------------
+  # 9. EXERCISE: independent -------------------------------------------------
   - id: ex-three-lines
     type: exercise
     fade: independent
@@ -310,7 +354,7 @@ steps:
       - "Line 2 has no quotes, so Python computes. Line 3 has quotes."
       - "Lines 2 and 3 use the same characters. Only the quotes are different."
 
-  # 9. QUIZ ------------------------------------------------------------------
+  # 10. QUIZ ------------------------------------------------------------------
   - id: quiz
     type: quiz
     objective: O3
@@ -379,7 +423,7 @@ steps:
           - text: "A missing empty line"
             why: "The message names line 2 and a text (string) that does not end."
 
-  # 10. REVIEW ---------------------------------------------------------------
+  # 11. REVIEW ---------------------------------------------------------------
   - id: review
     type: review
     objective: O3
@@ -509,11 +553,11 @@ extra:
     starter: |
       print("Good morning)
       Print("Have a nice day")
-      print("See you at", 8
+      print("See you at 8"
     solution: |
       print("Good morning")
       print("Have a nice day")
-      print("See you at", 8)
+      print("See you at 8")
     after: >-
       One message at a time: Python shows the first problem it finds. Fix
       it, run again, read the next one. That is how everyone debugs.

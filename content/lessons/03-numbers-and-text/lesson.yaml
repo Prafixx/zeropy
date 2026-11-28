@@ -61,6 +61,10 @@ steps:
       A result with a `float` in it is a `float`. The sign `/` always gives
       a `float`.
 
+      As in mathematics, Python computes `**` first, then `*`, `/`, `//`
+      and `%`, then `+` and `-`. Round brackets change the order:
+      `2 + 4 / 2` is `4.0`, and `(2 + 4) / 2` is `3.0`.
+
       A piece of code that gives a value, like `7 / 2` or `price * 3`, is
       called an **expression**.
 
@@ -84,6 +88,8 @@ steps:
         means: "What is left? The remainder: `1`."
       - code: "2 ** 3"
         means: "Power: 2 * 2 * 2 is `8`."
+      - code: "(2 + 4) / 2"
+        means: "Brackets first: `3.0`. Without them, `/` comes first."
       - code: "type(5)"
         means: "The type of a value: `<class 'int'>`."
 
@@ -179,6 +185,13 @@ steps:
       calculation inside braces `{ }`. Python replaces the braces with the value.
 
       Without the `f`, the braces are only text.
+
+      ## Join text with `+`
+
+      With two texts, `+` joins them, and `*` repeats a text. But text `+`
+      a number stops with a **`TypeError`**: the sign does not work with
+      these two types. An f-string accepts values of any type, so it is
+      the safe way to build text from numbers.
     keys:
       - code: 'f"Hello, {name}"'
         means: "Python puts the value of `name` in the text."
@@ -188,6 +201,10 @@ steps:
         means: "No `f`. Python prints the braces as they are."
       - code: '"tea" + "pot"'
         means: "`+` joins two texts: `teapot`. Both sides must be text."
+      - code: '"la" * 3'
+        means: "`*` repeats a text: `lalala`."
+      - code: '"Age: " + 20'
+        means: "Text plus a number: `TypeError`."
 
   # 6. PREDICT ---------------------------------------------------------------
   - id: predict-fstring
@@ -636,8 +653,8 @@ extra:
       age = 36
       print(f"{first} {last} ({age})")
     after: >-
-      An f-string puts text and numbers together with no `str()` and no
-      `+`: the age is a number, and it works.
+      An f-string puts text and numbers together with no `+`: the age is
+      a number, and it works.
     cases:
       - {}
       - label: "Alan Turing, 41"

@@ -53,14 +53,28 @@ steps:
 
       Read `=` as "**gets**", not as "equals".
 
-      `age = 25` means: the name `age` gets the value 25.
+      `age = 25` means: the name `age` gets the value 25. A line like this
+      is an **assignment**: it assigns a value to a name.
 
       Python always works in this order:
 
       - First it computes the **right** side.
       - Then it stores the result under the name on the **left**.
 
-      To use the value later, write the name. `print(age)` shows the value on the screen.
+      To use the value later, write the name. `print(age)` shows the value
+      on the screen. `print(age, name)` shows two values on one line, with
+      a space between them.
+
+      A name must get a value **before** a line uses it. A name with no
+      value, or a name with a typing mistake, gives a `NameError`.
+
+      ## Rules for names
+
+      - Use letters, digits and `_`. No spaces: write `next_age`, not `next age`.
+      - A name cannot start with a digit: `place2` is fine, `2nd_place` is an error.
+      - Capital letters count: `Bonus` and `bonus` are two different names.
+
+      Choose names that say what the value means, for example `price`, not `p`.
     keys:
       - code: "age = 25"
         means: "Create `age`. Store 25 in it."
@@ -70,6 +84,10 @@ steps:
         means: "Read the value. `age` itself does not change."
       - code: "print(age)"
         means: "Show the value on the screen."
+      - code: "print(a, b)"
+        means: "Show two values on one line, with a space between."
+      - code: "next_age"
+        means: "Letters, digits and `_`. No spaces, no digit first."
 
   # 3. PREDICT ---------------------------------------------------------------
   - id: predict-score

@@ -52,7 +52,11 @@ steps:
       ## A list
 
       Write the values between square brackets `[ ]`, with commas between
-      them. A list can hold numbers, text, or both.
+      them. A list can hold numbers, text, or both. `[]` is an **empty**
+      list: it has no values yet, and you can add them later.
+
+      `print` shows a list with its brackets, and texts in single quotes:
+      `['tea', 'milk']`.
 
       To read one value, write the name of the list and the index in
       square brackets. Python counts from **0**. So in a list of three
@@ -60,6 +64,10 @@ steps:
       length minus 1.
 
       An index below zero counts from the end: `-1` is the last value.
+
+      An index that does not exist stops the program with
+      `IndexError: list index out of range`. In a list of three values,
+      `scores[3]` is one place too far.
     keys:
       - code: "scores = [12, 7, 30]"
         means: "A list with three values."
@@ -179,9 +187,12 @@ steps:
       print(nums.index(7))   # 4: the index of the first 7
       ```
 
-      Like `append`, `sort()` changes the list itself and gives back nothing:
-      `nums = nums.sort()` makes `nums` `None`. `index` stops with an error
-      when the value is not in the list: ask with `in` first.
+      Like `append`, `sort()` changes the list itself and gives back
+      nothing. Python writes "nothing" as the value `None`. So
+      `nums = nums.sort()` loses the list: `nums` becomes `None`.
+
+      `index` and `remove` stop with a `ValueError` when the value is not
+      in the list: ask with `in` first.
     keys:
       - code: 'basket.append("tea")'
         means: "Adds a value at the end."
