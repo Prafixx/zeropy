@@ -422,7 +422,7 @@ steps:
           - text: "The text `ten` is not a number"
             correct: true
             why: "The message shows the value at the end. `int()` reads only digits, like `10`."
-          - text: "The name `ten` does not exist"
+          - text: "The name `ten` does not exist yet"
             why: "An unknown name gives a `NameError`. Here `'ten'` is a text value, shown in quotes."
           - text: "The word `int` is spelled wrong"
             why: "Then Python would not know the name and give a `NameError`."

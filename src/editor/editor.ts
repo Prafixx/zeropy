@@ -57,6 +57,8 @@ export interface CodeEditor {
   valueOf(key: string): string | undefined;
   /** Clears the line highlight in every file. */
   clearMarks(): void;
+  /** Forgets a file that is not shown (a deleted tab). */
+  forget(key: string): void;
   destroy(): void;
 }
 
@@ -169,6 +171,9 @@ export function createEditor(parent: HTMLElement, options: EditorOptions): CodeE
       const clear = setLineMark.of({ line: null, kind: 'run' });
       view.dispatch({ effects: clear });
       for (const [key, state] of others) others.set(key, state.update({ effects: clear }).state);
+    },
+    forget(key) {
+      if (key !== shown) others.delete(key);
     },
     destroy: () => view.destroy(),
   };

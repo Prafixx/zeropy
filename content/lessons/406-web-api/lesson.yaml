@@ -545,7 +545,7 @@ review:
       - text: "Without it, `id` is text"
         correct: true
         why: "And \"1\" is not the key 1. Parts of the path are text unless a converter says otherwise."
-      - text: "Routes cannot have text"
+      - text: "Routes cannot have any text"
         why: "They can: `<name>` gives text."
       - text: "For speed, as ints are faster"
         why: "It is about the type of id."

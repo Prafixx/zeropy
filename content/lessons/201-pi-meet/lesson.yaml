@@ -202,7 +202,7 @@ steps:
             why: "gpiozero gives the temperature of the CPU in degrees Celsius."
           - text: "A text like `\"47.2 °C\"`"
             why: "It is a number, so the program can compare it with `>`."
-          - text: "A value from 0 to 1"
+          - text: "A value from 0 to 1, like `0.47`"
             why: "That is `cpu.value`."
 
   # 5. EXERCISE: completion --------------------------------------------------
@@ -323,7 +323,7 @@ steps:
             why: "The pretend Pi uses the same class names and pin numbers. gpiozero is installed on Raspberry Pi OS. Wire the parts as in the lesson."
           - text: "No: a real Pi needs a different language"
             why: "A real Pi runs Python and gpiozero."
-          - text: "Only after a translation"
+          - text: "Only after a translation to Pi code"
             why: "The code is the same."
 
   # 7. REVIEW ---------------------------------------------------------------

@@ -414,7 +414,7 @@ steps:
             why: "It is the case for everything else. Put it last: Python refuses it before other cases."
           - text: "It fits only an empty value"
             why: "It fits everything."
-          - text: "It fits nothing"
+          - text: "It fits nothing at all"
             why: "It is the case that always fits."
       - kind: mcq
         id: q-shape
@@ -448,7 +448,7 @@ steps:
           - text: "A condition for the case"
             correct: true
             why: "A condition after `if` checks what a pattern alone cannot."
-          - text: "A loop over the words"
+          - text: "A loop over all of the words"
             why: "`if` here is a condition, not a loop."
           - text: "Nothing: `if` is not allowed in a case"
             why: "A case can have a condition after it."

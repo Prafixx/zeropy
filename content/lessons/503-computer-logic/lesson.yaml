@@ -453,8 +453,8 @@ review:
         why: "It gives 0, so no: 5 is 101, and the bit worth 2 is not set."
       - text: "`mode == 2`"
         why: "That tests the whole number."
-      - text: "`mode > 2`"
-        why: "5 > 2, but write is not set."
+      - text: "`mode >= 2`"
+        why: "5 >= 2, but write is not set."
   - kind: mcq
     id: r-half
     objective: O3
@@ -477,7 +477,7 @@ review:
         why: "The carry from the place on its right: three bits. A full adder takes a, b and the carry in."
       - text: "Half adders are too slow for long numbers"
         why: "They only take two bits."
-      - text: "Full adders can multiply"
+      - text: "Full adders can also multiply numbers"
         why: "They add three bits."
 
 # "Practice more": extra exercises, not shown in the lesson (practice page).

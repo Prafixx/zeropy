@@ -534,7 +534,7 @@ review:
         why: "So a reload does not send the form again."
       - text: "It returns the data as JSON"
         why: "For a form of a page: redirect."
-      - text: "It restarts the server"
+      - text: "It restarts the whole server"
         why: "It redirects."
   - kind: mcq
     id: r-abort

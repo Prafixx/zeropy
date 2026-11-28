@@ -416,7 +416,7 @@ review:
         why: "15 W. The Pi 5 needs 5 A."
       - text: "5 V, 1 A, micro-USB"
         why: "The Pi 4 has USB-C, and needs 3 A."
-      - text: "Any USB charger"
+      - text: "Any USB charger from a phone"
         why: "Many chargers give too little current."
   - kind: mcq
     id: r-hostname

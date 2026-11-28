@@ -564,7 +564,7 @@ steps:
             why: "`=` never copies. There is still one list, now with two names."
           - text: "It makes a copy of the list with the name `b`"
             why: "That is `b = a.copy()`. `=` alone gives a second name."
-          - text: "It moves the list from `a` to `b`"
+          - text: "It moves the list from `a` over to `b`"
             why: "`a` still points at the list. Both names point at it."
       - kind: predict
         id: q-pop

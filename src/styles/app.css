@@ -1557,6 +1557,71 @@ code {
   outline: 2px solid var(--accent);
   outline-offset: 1px;
 }
+/* The playground: add and delete files. */
+.bench-files-row {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: var(--s-2);
+  min-width: 0;
+}
+.bench-files-row > .bench-tabs {
+  flex: 0 1 auto;
+}
+.bench-bar > .btn {
+  flex: none;
+}
+/* A narrow editor: "New file" is only its + sign (the name stays for screen readers). */
+@media (max-width: 560px) {
+  .bench-add-label {
+    display: none;
+  }
+}
+.bench-tab-pair {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+}
+.bench-tab-x,
+.bench-add {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid transparent;
+  background: none;
+  font: 600 13px/1 var(--font-mono);
+  color: var(--code-dim);
+  cursor: pointer;
+}
+.bench-tab-x {
+  padding: 6px 4px;
+}
+.bench-add {
+  padding: 6px 8px;
+  border-color: rgba(255, 255, 255, 0.16);
+}
+:is(.bench-tab-x, .bench-add):hover {
+  color: var(--code-text);
+}
+:is(.bench-tab-x, .bench-add):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.bench-add:disabled {
+  border-style: dashed;
+  cursor: default;
+  opacity: 0.6;
+}
+.bench-newfile {
+  flex: none;
+  width: 14ch;
+  padding: 5px 8px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(0, 0, 0, 0.25);
+  font: 600 13px/1 var(--font-mono);
+  color: var(--code-text);
+}
 .solution-file {
   display: flex;
   align-items: center;
@@ -8213,7 +8278,7 @@ code {
 }
 /* Small things: the corners only, with a smaller pixel. */
 :is(
-  :not(pre) > code, .keycard-code, .chip, .option-key, .stamp, .nav-count, .know-badge, .bench-tab,
+  :not(pre) > code, .keycard-code, .chip, .option-key, .stamp, .nav-count, .know-badge, .bench-tab, .bench-add, .bench-newfile,
   .mb-tab, .segment, .pane-tab, .meter, .file-mark, .local-num, .worked-num, .worked-goal-num,
   .diag-num, .type-btn, .hints li, .menu-note-info
 ) {
@@ -8655,6 +8720,22 @@ code {
 :root .home-main .empty-state {
   margin: var(--s-6) auto 0;
   border-color: var(--px-line);
+}
+/* Review: the weak spots, a card under the message, as wide as it. */
+.weak-card {
+  display: grid;
+  justify-items: start;
+  gap: var(--s-4);
+  width: min(100%, 640px);
+  margin: var(--s-6) auto 0;
+  padding: var(--s-6);
+  background: var(--paper-2);
+}
+.weak-card > .kicker {
+  color: var(--accent-text);
+}
+.weak-card .pane-row .know-badge {
+  flex: none;
 }
 :root .pane .know-tiles {
   border: 0;

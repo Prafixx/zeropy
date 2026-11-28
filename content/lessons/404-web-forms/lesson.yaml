@@ -457,7 +457,7 @@ steps:
           - text: "\"3\", text"
             correct: true
             why: "All values in the query are text. Use `int()`."
-          - text: "3, an int"
+          - text: "3, as an int"
             why: "The query is text. Flask does not guess."
           - text: "[\"3\"], a list"
             why: "That is what `parse_qs` gives. `request.args.get` gives the first value."
@@ -490,7 +490,7 @@ review:
       - text: "`request.args`"
         correct: true
         why: "The query. `request.args.get(\"q\", \"\")` is safe."
-      - text: "`request.form`"
+      - text: "`request.form`, with the form fields"
         why: "That holds the fields of a POST form."
       - text: "An argument of the view"
         why: "Only parts of the path in `< >` are arguments."

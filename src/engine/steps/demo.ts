@@ -15,6 +15,7 @@ import type { StepContext, StepView } from './context';
 import { legend } from './hook';
 import { createBoard } from './board';
 import { createWorkbench } from './workbench';
+import type { WorkbenchOptions } from './workbench';
 
 const MAX_PLAYED_STEPS = 36;
 const ASSIGN = /^\s*([A-Za-z_]\w*)\s*=\s*(.+)$/;
@@ -152,8 +153,13 @@ function outLines(stdout: string): string[] {
 }
 
 export interface DemoOptions {
-  /** Called with the code after each edit (the playground saves it). */
-  onEdit?: (code: string) => void;
+  /** Called with the code after each edit (the playground saves it), and
+   * the texts of the other files. */
+  onEdit?: (code: string, sources: Record<string, string>) => void;
+  /** More files that main.py can import, each in a tab (the playground). */
+  sources?: { name: string; code: string }[];
+  /** The learner may add and delete files (the playground). */
+  manageFiles?: WorkbenchOptions['manageFiles'];
 }
 
 export interface DemoView extends StepView {
@@ -184,7 +190,9 @@ export function renderDemo(step: DemoStep, ctx: StepContext, options: DemoOption
     runLabel: step.sealed ? 'Play' : undefined,
     files: step.files,
     argv: step.argv,
-    onEdit: () => options.onEdit?.(bench.getCode()),
+    sources: options.sources,
+    manageFiles: options.manageFiles,
+    onEdit: () => options.onEdit?.(bench.getCode(), bench.getSources()),
   });
   // A Raspberry Pi program: the board plays the run; an input runs it again from that moment.
   const board =
@@ -376,7 +384,8 @@ export function renderDemo(step: DemoStep, ctx: StepContext, options: DemoOption
       frame.append(h('div', { class: 'stage-hint stage-cut' }, why));
     }
     const errorLine = result.error?.line ?? null;
-    bench.markLine(errorLine, 'error');
+    // An error in another file of the program shows that file's tab.
+    bench.markError(result.error);
     visual?.show(
       at(errorLine, result.vars, result.stdout, {
         error: Boolean(result.error),
@@ -402,6 +411,7 @@ export function renderDemo(step: DemoStep, ctx: StepContext, options: DemoOption
         code,
         trace: hasStage,
         cases: [{ stdin, seed, argv: bench.getArgv(), files: step.files, web: step.web, gpio: board ? { events: board.inputs() } : undefined }],
+        sources: bench.getSources(),
         pytest: step.pytest,
         checks: step.experiments.map((e) => ({ expr: e.expr })),
       }),

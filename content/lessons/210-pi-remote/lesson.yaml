@@ -344,7 +344,7 @@ steps:
             why: "Without the colon, scp copied it on the PC, to a file called `pi@raspberrypi.local`. Write `pi@raspberrypi.local:`."
           - text: "scp needs `sudo` to write on the Pi"
             why: "Copying into your home folder needs no `sudo`."
-          - text: "The Pi was off, so scp gave up"
+          - text: "The Pi was off, so scp gave up quietly"
             why: "Then scp would show an error."
       - kind: mcq
         id: q-where-scp
@@ -413,7 +413,7 @@ review:
         why: "Next time it checks that it talks to the same Pi."
       - text: "Then it remembers your password"
         why: "SSH asks for the password every time, unless you use keys."
-      - text: "The question comes every time"
+      - text: "The question comes every time you connect"
         why: "Only the first time, or when the Pi changes."
   - kind: mcq
     id: r-from-pi

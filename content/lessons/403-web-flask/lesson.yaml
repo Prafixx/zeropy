@@ -483,7 +483,7 @@ review:
         why: "It waits for requests until you stop it, so it is the last line of the program."
       - text: "It opens each page once, to test it"
         why: "It waits for requests from a browser."
-      - text: "It checks the code for errors"
+      - text: "It checks all the code for errors"
         why: "It starts the server."
   - kind: mcq
     id: r-variable

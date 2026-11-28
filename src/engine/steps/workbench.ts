@@ -64,6 +64,27 @@ export interface WorkbenchOptions {
   sources?: { name: string; code: string }[];
   /** A command-line program: a field for the words after `python main.py`. */
   argv?: string[];
+  /** The learner may add and delete files (the playground). */
+  manageFiles?: {
+    /** Asks before a file is deleted. */
+    confirmRemove: (name: string) => Promise<boolean>;
+    /** Called with the names of the other files after each change. */
+    onChange: (names: string[]) => void;
+  };
+}
+
+/** Names that would hide a module of Python's own library. */
+const OWN_MODULES = new Set(
+  'math random json os sys time datetime string re csv collections itertools functools pathlib statistics turtle tkinter typing copy calendar decimal fractions secrets sqlite3 logging unittest pytest abc enum dataclasses heapq bisect operator textwrap shutil glob array struct hashlib base64 urllib http socket threading queue io pprint timeit inspect types warnings'.split(' '),
+);
+const MAX_FILES = 6;
+
+/** Why a new file name cannot be used, or null when it is fine. */
+export function badFileName(name: string, taken: string[]): string | null {
+  if (!/^[A-Za-z_][A-Za-z0-9_]*\.py$/.test(name)) return 'Use letters, digits and _ only, and start with a letter: for example helpers.py.';
+  if (name === MAIN || taken.includes(name)) return `There is already a file ${name}.`;
+  if (OWN_MODULES.has(name.slice(0, -3))) return `${name} would hide Python's own ${name.slice(0, -3)} module. Choose another name.`;
+  return null;
 }
 
 /** A command line as words, like a shell: "a b" and 'a b' are one word. */
@@ -91,6 +112,7 @@ export function createWorkbench(options: WorkbenchOptions): Workbench {
   const startText = new Map<string, string>([[MAIN, pending], ...(options.sources ?? []).map((s): [string, string] => [s.name, s.code.trimEnd()])]);
   const tabNames = [...startText.keys()];
   let current = MAIN;
+  const manage = options.sealed ? undefined : options.manageFiles;
 
   const status = h('span', { class: 'bench-status', 'aria-live': 'polite' });
   const runButton = button(options.runLabel ?? 'Run', { kind: 'primary', small: true, icon: 'play', onClick: () => run() });
@@ -154,13 +176,98 @@ export function createWorkbench(options: WorkbenchOptions): Workbench {
 
   /** The name of the file, or a tab for each file of the program. */
   function fileTabs(): HTMLElement {
-    if (tabNames.length === 1) return h('span', { class: 'bench-file' }, icon('file', 14), MAIN);
+    if (tabNames.length === 1 && !manage) return h('span', { class: 'bench-file' }, icon('file', 14), MAIN);
     const tabs = tabNames.map((name) => {
       const tab = h('button', { type: 'button', class: 'bench-tab', role: 'tab', 'aria-selected': String(name === current) }, name);
       tab.addEventListener('click', () => showTab(name));
-      return tab;
+      if (!manage || name === MAIN) return tab;
+      const remove = h('button', { type: 'button', class: 'bench-tab-x', 'aria-label': `Delete ${name}`, title: `Delete ${name}` }, icon('close', 12));
+      remove.addEventListener('click', () => void removeFile(name));
+      return h('span', { class: 'bench-tab-pair' }, tab, remove);
     });
-    return h('div', { class: 'bench-tabs', role: 'tablist', 'aria-label': 'Files of the program' }, ...tabs);
+    const row = h('div', { class: 'bench-tabs', role: 'tablist', 'aria-label': 'Files of the program' }, ...tabs);
+    if (!manage) return row;
+    const add = h(
+      'button',
+      { type: 'button', class: 'bench-add', title: 'Add a file that main.py can import', 'aria-label': 'New file' },
+      icon('plus', 12),
+      h('span', { class: 'bench-add-label' }, 'New file'),
+    );
+    add.addEventListener('click', () => askName(add));
+    if (tabNames.length > MAX_FILES) {
+      add.disabled = true;
+      add.title = `At most ${MAX_FILES} more files`;
+    }
+    return h('div', { class: 'bench-files-row' }, row, add);
+  }
+
+  function redrawTabs(): void {
+    frame.querySelector('.bench-bar')?.firstElementChild?.replaceWith(fileTabs());
+  }
+
+  function say(text: string, bad = false): void {
+    status.textContent = text;
+    status.classList.toggle('is-bad', bad);
+  }
+
+  /** A field in place of the button: Enter adds the file, Esc cancels. */
+  function askName(add: HTMLElement): void {
+    const field = h('input', {
+      class: 'bench-newfile',
+      type: 'text',
+      autocomplete: 'off',
+      spellcheck: 'false',
+      placeholder: 'helpers.py',
+      'aria-label': 'Name of the new file',
+    }) as HTMLInputElement;
+    add.replaceWith(field);
+    field.focus();
+    let closed = false;
+    const close = (): void => {
+      if (closed) return;
+      closed = true;
+      redrawTabs();
+    };
+    field.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        say('');
+        close();
+        return;
+      }
+      if (event.key !== 'Enter') return;
+      event.preventDefault();
+      let name = field.value.trim();
+      if (name && !name.endsWith('.py')) name += '.py';
+      const why = badFileName(name, tabNames);
+      if (why) return say(why, true);
+      say('');
+      closed = true;
+      addFile(name, '');
+      showTab(name);
+      editor?.focus();
+    });
+    field.addEventListener('blur', () => {
+      if (!closed) say('');
+      close();
+    });
+  }
+
+  function addFile(name: string, code: string): void {
+    tabNames.push(name);
+    startText.set(name, code);
+    redrawTabs();
+    manage?.onChange(tabNames.slice(1));
+  }
+
+  async function removeFile(name: string): Promise<void> {
+    if (!manage || !(await manage.confirmRemove(name))) return;
+    if (current === name) showTab(MAIN);
+    tabNames.splice(tabNames.indexOf(name), 1);
+    startText.delete(name);
+    editor?.forget(name);
+    redrawTabs();
+    manage.onChange(tabNames.slice(1));
   }
 
   function showTab(name: string): void {
@@ -171,7 +278,8 @@ export function createWorkbench(options: WorkbenchOptions): Workbench {
       const on = tab.textContent === name;
       tab.setAttribute('aria-selected', String(on));
       // A narrow screen scrolls the row of tabs: keep the shown one in view.
-      if (on && tab.parentElement) tab.parentElement.scrollLeft = Math.max(0, tab.offsetLeft - tab.parentElement.offsetLeft - 8);
+      const row = tab.closest<HTMLElement>('.bench-tabs');
+      if (on && row) row.scrollLeft = Math.max(0, tab.offsetLeft - row.offsetLeft - 8);
     });
   }
 
@@ -190,7 +298,7 @@ export function createWorkbench(options: WorkbenchOptions): Workbench {
     mount.replaceChildren();
     editor = m.createEditor(mount, {
       doc: pending,
-      label: 'Python code editor',
+      label: 'Python code editor. Tab indents a line. To leave the editor, press Esc, then Tab.',
       onRun: () => run(),
       onChange: () => options.onEdit?.(),
     });
@@ -420,7 +528,11 @@ export function createWorkbench(options: WorkbenchOptions): Workbench {
     setExitCode(code) {
       outLabel.textContent = code ? `Output (exit code ${code})` : 'Output';
     },
-    markLine: (line, kind) => editor?.markLine(line, kind),
+    markLine(line, kind) {
+      // Traced lines and errors of the run are lines of main.py.
+      if (line !== null && current !== MAIN) showTab(MAIN);
+      editor?.markLine(line, kind);
+    },
     markError(error) {
       editor?.clearMarks();
       const file = error?.at?.file;

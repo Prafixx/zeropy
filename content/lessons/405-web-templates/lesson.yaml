@@ -421,7 +421,7 @@ steps:
             why: "A filter changes the value before it is shown."
           - text: "ann|upper"
             why: "`|upper` is a filter, not text."
-          - text: "Ann"
+          - text: "Ann, with a big first letter"
             why: "That would be `|capitalize`."
       - kind: mcq
         id: q-escape
@@ -431,7 +431,7 @@ steps:
           - text: "`&lt;b&gt;hi&lt;/b&gt;`"
             correct: true
             why: "The browser shows <b>hi</b> as text: templates escape values."
-          - text: "`<b>hi</b>`: a bold hi"
+          - text: "`<b>hi</b>`: the word hi in bold"
             why: "That needs `|safe`."
           - text: "Nothing: tags are removed"
             why: "The value is shown, escaped."

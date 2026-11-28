@@ -2,9 +2,37 @@
 import { place } from '@/kit/motion';
 import { allCards } from './registry';
 import { describeWait, dueCards, nextDue, seenCardCount } from './store';
-import { button, emptyState, h, shuffle } from './ui';
+import { button, emptyState, h, icon, shuffle } from './ui';
 import type { StepContext } from './steps/context';
 import { renderCards } from './steps/simple';
+import { LEVEL_NAME } from './knowledge';
+import { weakTopics } from './weak-spots';
+
+/** The weakest topics, with a button that practices them (or nothing). */
+function weakCard(): HTMLElement | null {
+  const topics = weakTopics(3);
+  if (!topics.length) return null;
+  return h(
+    'section',
+    { class: 'px-box weak-card', 'aria-labelledby': 'weak-title' },
+    h('span', { class: 'kicker' }, 'From your answers'),
+    h('h2', { class: 'pane-title', id: 'weak-title' }, 'Your weak spots'),
+    h('p', { class: 'pane-text' }, 'The topics you know least right now. A short set of their exercises and questions moves them up.'),
+    h(
+      'ol',
+      { class: 'pane-rows' },
+      ...topics.map((t) =>
+        h(
+          'li',
+          { class: 'pane-row' },
+          h('span', { class: 'pane-row-text' }, h('strong', null, t.text), h('small', null, `From ${t.lesson.title}`)),
+          h('span', { class: `know-badge is-${t.level}` }, LEVEL_NAME[t.level]),
+        ),
+      ),
+    ),
+    h('a', { class: 'btn btn-primary', href: '#/practice/weak' }, h('span', { class: 'btn-label' }, 'Practice my weak spots'), icon('target', 20)),
+  );
+}
 
 export function mountReview(root: HTMLElement): () => void {
   let dispose: (() => void) | undefined;
@@ -35,6 +63,7 @@ export function mountReview(root: HTMLElement): () => void {
           'Review done',
           due ? `Your next review is ${describeWait(due)}. Short tests after a pause make memory last.` : 'Come back after your next lesson.',
         ),
+        weakCard(),
       ),
     );
     place(body.children);
@@ -80,6 +109,7 @@ export function mountReview(root: HTMLElement): () => void {
           seenCardCount() === 0 ? 'Finish a lesson first. Its questions will come back here, just before you would forget them.' : `Your next review is ${describeWait(due ?? 0)}.`,
           allCards().length > 0 ? button('Practice anyway', { kind: 'plain', onClick: () => start(true) }) : null,
         ),
+        weakCard(),
       ),
     );
     place(body.children);

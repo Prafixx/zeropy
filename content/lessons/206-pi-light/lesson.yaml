@@ -516,7 +516,7 @@ steps:
           - text: "The LED follows the knob"
             correct: true
             why: "Again and again, about 100 times a second, by itself. No loop is needed."
-          - text: "It copies the value once"
+          - text: "It copies the value once, at the start"
             why: "That would be `led.value = pot.value`."
           - text: "It connects the pins with a wire"
             why: "It connects the two in your program, not with a wire."

@@ -347,7 +347,7 @@ steps:
           - text: "What was only in RAM"
             correct: true
             why: "The programs that ran and their data. Saved files are in storage, and stay."
-          - text: "The files on the SSD"
+          - text: "The files saved on the SSD"
             why: "Storage keeps its data without power."
           - text: "Nothing: RAM keeps it"
             why: "RAM forgets without power."

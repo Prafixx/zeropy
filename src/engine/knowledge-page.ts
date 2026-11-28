@@ -2,30 +2,17 @@
 // answers (knowledge.ts), and the lessons they skipped. The weakest topics
 // get a practice button; any lesson can be skipped or included again.
 import { place } from '@/kit/motion';
-import { effective, LEVEL_NAME, levelOf } from './knowledge';
+import { LEVEL_NAME } from './knowledge';
 import type { Level } from './knowledge';
 import { course, getLesson, lessonLabel } from './registry';
-import { includeLesson, isSkipped, knowledgeOf, lessonState, skipLesson } from './store';
+import { includeLesson, isSkipped, lessonState, skipLesson } from './store';
 import type { Lesson } from './types';
 import { h, icon, panel } from './ui';
 import { twoPane, type PaneItem, type TwoPane } from './two-pane';
+import { topicsOf, weakTopics, type Topic } from './weak-spots';
 
 const ORDER: Level[] = ['mastered', 'solid', 'learning', 'weak', 'new'];
 
-interface Topic {
-  lesson: Lesson;
-  id: string;
-  text: string;
-  level: Level;
-  p: number;
-}
-
-function topicsOf(lesson: Lesson): Topic[] {
-  return lesson.objectives.map((o) => {
-    const state = knowledgeOf(lesson.id, o.id);
-    return { lesson, id: o.id, text: o.text, level: levelOf(state), p: state ? effective(state) : 0 };
-  });
-}
 
 function badge(level: Level): HTMLElement {
   return h('span', { class: `know-badge is-${level}` }, LEVEL_NAME[level]);
@@ -125,10 +112,7 @@ export function mountKnowledge(root: HTMLElement): () => void {
     ];
     const lessons = groups.flatMap((g) => g.lessons.map((e) => getLesson(e.id))).filter((l): l is Lesson => Boolean(l));
     const counted = lessons.filter((l) => !isSkipped(l.id)).flatMap(topicsOf);
-    const weakest = counted
-      .filter((t) => t.level === 'weak' || t.level === 'learning')
-      .sort((a, b) => a.p - b.p)
-      .slice(0, 3);
+    const weakest = weakTopics(3);
     const skippedCount = lessons.filter((l) => isSkipped(l.id)).length;
 
     // The four levels of the practiced topics as tiles; the topics not

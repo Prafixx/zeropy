@@ -14,6 +14,7 @@ import { isSkipped, lastPracticed, lessonState, noteAnswer, notePracticed } from
 import type { ExerciseStep, Item, Lesson, TerminalStep } from './types';
 import { backButton, button, h, icon, panel, shuffle } from './ui';
 import { twoPane, type PaneItem } from './two-pane';
+import { weakTopics } from './weak-spots';
 
 type Task = { lesson: Lesson; ref: string } & ({ kind: 'exercise'; step: ExerciseStep | TerminalStep } | { kind: 'item'; item: Item });
 
@@ -141,7 +142,16 @@ function topicSet(lessonId: string | undefined, objective: string | undefined): 
 }
 
 /**
- * `which`: nothing for the overview, "all" for a set of all lessons, a
+ * "My weak spots" (from the Review tab): the three weakest topics, a few
+ * tasks of each, mixed. Practicing them is what moves them up.
+ */
+function weakSet(): Task[] {
+  const per = [3, 2, 2];
+  return interleave(weakTopics(3).flatMap((t, i) => topicSet(t.lesson.id, t.id).slice(0, per[i])));
+}
+
+/**
+ * `which`: nothing for the overview, "weak" for the weak spots, "all" for a set of all lessons, a
  * module number (1 is the first), or "topic" with a lesson and an objective.
  */
 export function mountPractice(root: HTMLElement, which?: string, rest: string[] = []): () => void {
@@ -166,7 +176,12 @@ export function mountPractice(root: HTMLElement, which?: string, rest: string[] 
   const module = Number.isInteger(number) && course.modules[number - 1] ? number - 1 : undefined;
   const topic = which === 'topic';
   const more = which === 'lesson';
-  const nextSet = (): Task[] => (topic ? topicSet(rest[0], rest[1]) : more ? lessonSet(rest[0], rest[1]) : pickSet(module));
+  const weak = which === 'weak';
+  const nextSet = (): Task[] => (weak ? weakSet() : topic ? topicSet(rest[0], rest[1]) : more ? lessonSet(rest[0], rest[1]) : pickSet(module));
+  if (weak) {
+    back.setAttribute('href', '#/review');
+    back.querySelector('.btn-label')!.textContent = 'Review';
+  }
   if (topic) {
     back.setAttribute('href', '#/knowledge');
     back.querySelector('.btn-label')!.textContent = 'My knowledge';
@@ -389,7 +404,7 @@ export function mountPractice(root: HTMLElement, which?: string, rest: string[] 
     );
   }
 
-  if (which === undefined || (which !== 'all' && !topic && !more && module === undefined)) overview();
+  if (which === undefined || (which !== 'all' && !topic && !more && !weak && module === undefined)) overview();
   else {
     const tasks = nextSet();
     if (tasks.length === 0) overview();

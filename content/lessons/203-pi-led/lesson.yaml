@@ -338,7 +338,7 @@ steps:
             why: "The LED is on for a tiny moment. Use `sleep()` between them to hold the state."
           - text: "The LED stays on until the end"
             why: "`off()` switches it off at once."
-          - text: "Python stops with an error"
+          - text: "Python stops with an error message"
             why: "It is valid, only too fast to see."
       - kind: mcq
         id: q-background

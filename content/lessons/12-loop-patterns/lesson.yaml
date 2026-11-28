@@ -646,7 +646,7 @@ steps:
             why: "The rule \"50 or more\" is yours. A loop with a count and an `if` does it."
           - text: "Add up all the scores of the class"
             why: "`sum(scores)` does it."
-          - text: "Find the highest score"
+          - text: "Find the highest score in the list"
             why: "`max(scores)` does it."
       - kind: predict
         id: q-build

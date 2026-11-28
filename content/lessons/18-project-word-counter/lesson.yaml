@@ -406,7 +406,7 @@ steps:
           - text: "Step 2, the cleaning"
             correct: true
             why: "The dot should be gone before the counting. Print `clean` to see it."
-          - text: "Step 3, the counting"
+          - text: "Step 3, the counting of words"
             why: "The counting only counts what it gets. It got `dog.` from the step before."
           - text: "Step 4, the top three"
             why: "Step 4 shows the counts. The dot was already in the data."

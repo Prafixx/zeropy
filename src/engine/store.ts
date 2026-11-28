@@ -166,6 +166,11 @@ export function loadCode(lessonId: string, key: string): string | undefined {
   return data.code[`${lessonId}:${key}`];
 }
 
+export function deleteCode(lessonId: string, key: string): void {
+  delete data.code[`${lessonId}:${key}`];
+  save();
+}
+
 export function resetProgress(): void {
   data = empty();
   save();

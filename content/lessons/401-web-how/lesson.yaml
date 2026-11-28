@@ -501,7 +501,7 @@ steps:
           - text: "In your server's code"
             correct: true
             why: "5xx is the server's mistake. The server log shows the error."
-          - text: "In the URL you typed"
+          - text: "In the URL that you typed"
             why: "A wrong URL gives 404, a client error."
           - text: "In the internet connection"
             why: "Without a connection there is no answer at all, not a status code."

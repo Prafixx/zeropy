@@ -470,7 +470,7 @@ steps:
           - text: "Fetch, decode, execute"
             correct: true
             why: "Read it, find out what it means, do it. Then the next."
-          - text: "Execute, fetch, decode"
+          - text: "Execute first, then fetch, decode"
             why: "It must read an instruction before it can do it."
           - text: "All instructions at once"
             why: "One after the other (real CPUs overlap them a little)."
@@ -539,7 +539,7 @@ review:
       - text: "The address of the next instruction"
         correct: true
         why: "After each fetch it goes up by one, unless a jump sets it."
-      - text: "How many programs have run so far"
+      - text: "How many programs have run since the start"
         why: "It points at the next instruction."
       - text: "The result of the last ADD instruction"
         why: "That is in a register."

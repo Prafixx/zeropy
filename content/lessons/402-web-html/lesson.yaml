@@ -97,7 +97,7 @@ steps:
           - text: "In `<head>`"
             correct: true
             why: "It is a fact about the page: the browser shows it on the tab."
-          - text: "In `<body>`"
+          - text: "In `<body>`, at the top"
             why: "The body is what you see on the page. The title goes to the tab."
           - text: "After `</html>`"
             why: "Everything belongs inside `<html>`."
@@ -353,7 +353,7 @@ steps:
           - text: "`?town=Rome`"
             correct: true
             why: "With GET, the name and the value go into the query of the address."
-          - text: "`/town/Rome`"
+          - text: "`/form/town/Rome`"
             why: "A form does not build the path. It adds a query: `?town=Rome`."
           - text: "Nothing: it is hidden"
             why: "That is POST. GET puts the data into the address."

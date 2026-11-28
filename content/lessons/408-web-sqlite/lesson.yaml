@@ -471,7 +471,7 @@ steps:
             why: "Like an API key: never in the code, never in git."
           - text: "In the template, as a hidden field"
             why: "The token goes into the form. The key that signs it stays on the server."
-          - text: "In the code, next to `app`"
+          - text: "In the code, right next to `app`"
             why: "Then everyone who sees the code can forge tokens."
 
   # 8. REVIEW ---------------------------------------------------------------

@@ -84,7 +84,7 @@ steps:
             why: "a 97, b 98, c 99. So adding to a code moves through the alphabet."
           - text: "Python knows the alphabet"
             why: "Python only adds numbers. The codes are in order."
-          - text: "It is a coincidence"
+          - text: "It is only a coincidence, by luck"
             why: "ASCII put the letters in order on purpose."
       - kind: mcq
         id: i-apple
@@ -450,7 +450,7 @@ review:
       - text: "The bytes `b'hi'`"
         correct: true
         why: "`decode` turns them back into text."
-      - text: "A secret code"
+      - text: "A secret code that hides the text"
         why: "It is not secret: only the bytes of the text."
       - text: "The text \"hi\" again"
         why: "It gives bytes, not text."

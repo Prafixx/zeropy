@@ -604,7 +604,7 @@ steps:
             why: "You look up a value by a name: the country is the key."
           - text: "The temperatures of the last seven days, in order"
             why: "Here the position matters: day 1, day 2. A list fits."
-          - text: "The names of people in a queue"
+          - text: "The names of people waiting in a queue"
             why: "A queue has an order and no keys. A list fits."
 
   # 12. REVIEW ---------------------------------------------------------------

@@ -418,7 +418,7 @@ steps:
           - text: "A missing quote"
             correct: true
             why: "The words \"unterminated string\" mean: a text was started but not ended. Text is also called a string."
-          - text: "A wrong number"
+          - text: "A wrong number in the code"
             why: "A number cannot cause this message. It is about a text without an end."
           - text: "A missing empty line"
             why: "The message names line 2 and a text (string) that does not end."
