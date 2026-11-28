@@ -32,6 +32,9 @@ steps:
       **No spaces around `=`.** `city = Oslo` is a different command: the
       shell looks for a program called `city`, and says `command not found`.
 
+      The shell has some variables of its own, in capitals. `$HOME` is
+      your home directory: `echo $HOME` prints `/home/pi`.
+
       ## Quotes
 
       - **Double quotes** `"..."` keep the text as one word, and `$city`

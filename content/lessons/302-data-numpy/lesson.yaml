@@ -41,6 +41,15 @@ steps:
 
       Places start at 0, and slices work as with lists: `temps[0]`,
       `temps[-1]`, `temps[1:3]`.
+
+      An array has its own methods: `temps.mean()`, `temps.min()`,
+      `temps.max()`, `temps.std()` (the spread), and `.round(1)` rounds
+      every value. `temps.argmax()` gives the **place** of the biggest
+      value, `argmin()` the place of the smallest.
+
+      `temps.std()` divides by the number of values, `statistics.stdev`
+      by one less, so for a few values the two differ a little. Both are
+      right; they answer two slightly different questions.
     keys:
       - code: "np.array([1, 2, 3])"
         means: "An array from a list."

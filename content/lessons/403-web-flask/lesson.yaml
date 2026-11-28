@@ -49,6 +49,14 @@ steps:
       - `if __name__ == "__main__":` from lesson [[#own-modules]] keeps it
         from starting when another file, like a test, imports the app.
 
+      Each view needs its own function name. Two views called `page` stop
+      Flask at once, with an `AssertionError`: "View function mapping is
+      overwriting an existing endpoint function: page".
+
+      To try a page without a browser, a program or a test can ask the app
+      itself: `app.test_client().get("/")` sends the request, and the
+      answer has `.status_code` and `.get_data(as_text=True)`.
+
       In this course, `app.run()` opens a small browser under your code.
       Its requests go to your app, inside this page.
     keys:

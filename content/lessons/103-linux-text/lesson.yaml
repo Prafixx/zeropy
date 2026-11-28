@@ -33,6 +33,10 @@ steps:
       ```
 
       `wc` means "word count". With `-l` it counts lines, with `-w` words.
+
+      To find **files** by name in all folders below one place, use `find`:
+      `find ~ -name "*.log"` lists every `.log` file in your home folder
+      and the folders inside it. The quotes keep the `*` for `find`.
     keys:
       - code: "head -n 3 file"
         means: "The first 3 lines."
@@ -40,6 +44,8 @@ steps:
         means: "The last 10 lines: the newest."
       - code: "wc -l file"
         means: "The number of lines."
+      - code: 'find ~ -name "*.log"'
+        means: "Every `.log` file below your home folder."
 
   # 2. TERMINAL --------------------------------------------------------------
   - id: peek
@@ -110,6 +116,9 @@ steps:
       grep ERROR app.log | wc -l      how many errors?
       grep WARNING app.log | tail -n 1     the last warning
       ```
+
+      `sort` puts lines in order (A to Z), so `cat names.txt | sort` prints
+      the names sorted. The file itself does not change.
 
       ## Keep the result: > and >>
 

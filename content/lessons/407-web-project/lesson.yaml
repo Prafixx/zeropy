@@ -122,6 +122,10 @@ steps:
       2. **Add a book**: the form, and the route `/add`.
       3. **I read it**: a button for each book that is not read yet.
       4. **The API**: the same books for programs, as JSON.
+
+      When a view finds no book with the id in the address, it stops
+      with `abort(404)` (from `flask import abort`): Flask answers
+      `404 Not Found` at once, and the rest of the view does not run.
     keys:
       - code: "GET / and POST /add"
         means: "People read with GET and change with POST."

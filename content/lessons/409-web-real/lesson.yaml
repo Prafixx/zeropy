@@ -101,7 +101,8 @@ steps:
       flask --app app run --host 0.0.0.0
       ```
 
-      or `app.run(host="0.0.0.0")`. Flask then prints its address in the
+      or `app.run(host="0.0.0.0")`. `port=8000` chooses another port than
+      5000, and `debug=False` keeps the debug mode off. Flask then prints its address in the
       network, like `http://192.168.1.23:5000`. Open that on your phone.
       To find the address yourself: `ipconfig` on Windows (IPv4 Address),
       `hostname -I` on a Raspberry Pi.

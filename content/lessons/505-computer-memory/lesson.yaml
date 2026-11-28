@@ -38,7 +38,9 @@ steps:
 
       In Python, a `bytearray` is a row of bytes that you can change: a good
       pretend memory. `memory = bytearray(16)` gives 16 bytes, all 0, with
-      the addresses 0 to 15. `memory[5] = 72` writes 72 at address 5.
+      the addresses 0 to 15. `memory[5] = 72` writes 72 at address 5,
+      and a slice writes several bytes at once: `memory[2:4] = b"Hi"`
+      puts `H` at address 2 and `i` at address 3.
     keys:
       - code: "address"
         means: "The number of a byte in memory."

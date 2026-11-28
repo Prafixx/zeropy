@@ -44,6 +44,12 @@ steps:
       - **path**: which page on that server.
       - **query**: extra questions, as `name=value` pairs after `?`,
         joined with `&`.
+
+      Python takes a URL apart with `urlsplit` from the module
+      `urllib.parse`: `parts = urlsplit(url)` gives `parts.scheme`,
+      `parts.hostname`, `parts.port`, `parts.path` and `parts.query`.
+      `parse_qs(parts.query)` turns the query into a dictionary, with a
+      **list** for each name, because a name may come more than once.
     keys:
       - code: "client / server"
         means: "The program that asks / the program that answers."

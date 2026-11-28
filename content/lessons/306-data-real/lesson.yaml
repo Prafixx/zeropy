@@ -41,6 +41,11 @@ steps:
       model.predict(X)                   # predictions, like w * x + b
       ```
 
+      `X` must be a table even for one feature: `cars[["weight"]]` (two
+      brackets) keeps the table. A numpy array of one row of values becomes
+      a table of one column with `a.reshape(-1, 1)`: `1` column, and `-1`
+      means "as many rows as needed". So 12 values get the shape `(12, 1)`.
+
       Every scikit-learn model has `fit` and `predict`. Change
       `LinearRegression()` to `KNeighborsClassifier(n_neighbors=3)`, and the
       rest of the program stays the same.

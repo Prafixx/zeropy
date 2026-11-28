@@ -41,7 +41,8 @@ steps:
 
       Each group is one digit: `r` = 4, `w` = 2, `x` = 1, added up. `rwx` is
       7, `r-x` is 5, `r--` is 4. So `rwxr-xr--` is `754`. A normal file is
-      `644`, a script `755`.
+      `644`, a script `755`. `chmod 600 diary.txt` sets all three
+      groups at once: read and write for you, nothing for the others.
     keys:
       - code: "rwx r-x r--"
         means: "You · your group · others."

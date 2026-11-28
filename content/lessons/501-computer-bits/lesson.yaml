@@ -39,6 +39,11 @@ steps:
       Counting goes like this: `0`, `1`, `10`, `11`, `100`, `101`... In
       decimal, 9 + 1 needs a new place (10). In the same way, 1 + 1 needs a
       new place in binary (`10`).
+
+      Python does it for you: `bin(13)` is `'0b1101'` (`0b` marks binary),
+      `format(13, "b")` is `'1101'`, and `format(5, "08b")` is
+      `'00000101'`: 8 bits, with zeros in front. The other way:
+      `int("1101", 2)` reads binary text as the number 13.
     keys:
       - code: "bit"
         means: "One binary digit: 0 or 1."
@@ -46,6 +51,10 @@ steps:
         means: "The values of the places, from the right."
       - code: "1101 = 8 + 4 + 1 = 13"
         means: "Add the places that have a 1."
+      - code: 'format(5, "08b")'
+        means: "`'00000101'`: 8 bits, zeros in front."
+      - code: 'int("1101", 2)'
+        means: "Binary text to a number: 13."
 
   # 2. DEMO -----------------------------------------------------------------
   - id: convert

@@ -45,6 +45,11 @@ steps:
          function at each press, while the program does other things. This
          is called an **event**.
 
+      `button.when_released` works the same way, at each release. A
+      program with events ends with `pause()`, after the line
+      `from signal import pause` at the top: it keeps the program alive. Without it, the program would
+      end at once, and nobody would be there to call the events.
+
       On the board, press the red button with the mouse (or a finger). The
       program runs again with your press, at that moment.
     keys:
