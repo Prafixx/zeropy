@@ -60,6 +60,9 @@ export function createShell(root: HTMLElement): Shell {
   const side = h(
     'aside',
     { class: 'side', 'aria-label': 'ZeroPy' },
+    // The frame of the menu: its own layer, so it can grow and shrink with a
+    // transform (smooth) while the links keep their places.
+    h('div', { class: 'side-frame', 'aria-hidden': 'true' }),
     h('div', { class: 'side-brand' }, brand()),
     h('nav', { class: 'side-nav', 'aria-label': 'Learn' }, ...LEARN.map((item) => link(item, 'side'))),
     h(
@@ -97,22 +100,45 @@ export function createShell(root: HTMLElement): Shell {
 
   // Wide windows: the menu is a rail of icons that opens under the pointer,
   // over the page (the page keeps room for it: nothing moves, nothing hides).
+  // The timing is in app.css (--side-open-delay, --side-close-delay,
+  // --side-open-time, --side-close-time and their easings): change it there.
   const wide = window.matchMedia('(min-width: 1081px)');
+  const frame = side.querySelector<HTMLElement>('.side-frame')!;
+  const timing = (name: string): string => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  const ms = (name: string): number => parseFloat(timing(name)) || 0;
   let openTimer = 0;
   let closeTimer = 0;
+  let grow: Animation | null = null;
   const menuOpen = (): boolean => Boolean(side.querySelector('.menu:not([hidden])'));
   const setOpen = (open: boolean): void => {
-    app.classList.toggle('is-open', open && wide.matches);
+    const wanted = open && wide.matches;
+    if (wanted === app.classList.contains('is-open')) return;
+    // The frame changes its width at once, then a transform brings it from
+    // the width it has on screen now to the new one. Started from where it
+    // is, it also turns round smoothly when the pointer comes back.
+    const before = frame.getBoundingClientRect().width;
+    grow?.cancel();
+    app.classList.toggle('is-open', wanted);
+    const after = frame.getBoundingClientRect().width;
+    if (before > 0 && after > 0 && before !== after && document.documentElement.dataset.motion !== 'reduced') {
+      grow = frame.animate([{ transform: `scaleX(${before / after})` }, { transform: 'scaleX(1)' }], {
+        duration: ms(wanted ? '--side-open-time' : '--side-close-time'),
+        easing: timing(wanted ? '--side-open-ease' : '--side-close-ease') || 'ease-out',
+      });
+    }
   };
   const enter = (): void => {
     window.clearTimeout(closeTimer);
-    openTimer = window.setTimeout(() => setOpen(true), 90);
+    openTimer = window.setTimeout(() => setOpen(true), ms('--side-open-delay'));
   };
+  // Only keyboard focus keeps the menu open (to Tab through it). A link that
+  // was clicked keeps the focus too, but it must not hold the menu open.
   const leave = (): void => {
     window.clearTimeout(openTimer);
+    window.clearTimeout(closeTimer);
     closeTimer = window.setTimeout(() => {
-      if (!app.classList.contains('is-pinned') && !menuOpen() && !side.contains(document.activeElement)) setOpen(false);
-    }, 280);
+      if (!app.classList.contains('is-pinned') && !menuOpen() && !side.querySelector(':focus-visible')) setOpen(false);
+    }, ms('--side-close-delay'));
   };
   side.addEventListener('pointerenter', enter);
   side.addEventListener('pointerleave', leave);
@@ -121,7 +147,9 @@ export function createShell(root: HTMLElement): Shell {
   // It only keeps an open menu open while the pointer is on it.
   pin.addEventListener('pointerenter', () => window.clearTimeout(closeTimer));
   pin.addEventListener('pointerleave', leave);
-  side.addEventListener('focusin', () => setOpen(true));
+  side.addEventListener('focusin', () => {
+    if (side.querySelector(':focus-visible')) setOpen(true);
+  });
   side.addEventListener('focusout', leave);
   // A click outside the menu (also after the Settings menu closes) folds it.
   document.addEventListener('pointerdown', (event) => {

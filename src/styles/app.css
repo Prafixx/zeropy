@@ -8654,3 +8654,75 @@ code {
 :root .playground .legend {
   border-color: var(--px-line);
 }
+
+/* ==========================================================================
+   The sidebar opens and closes (shell.ts). Change the timing here:
+   - the delays: how long the pointer must stay on it, or away from it;
+   - the times and easings of the movement.
+   The frame is its own layer (.side-frame) and moves with a transform; the
+   labels fade in. The page never moves.
+   ========================================================================== */
+:root {
+  --side-open-delay: 90ms;
+  --side-open-time: 150ms;
+  --side-open-ease: cubic-bezier(0.2, 0, 0.38, 0.9);
+  --side-close-delay: 120ms;
+  --side-close-time: 220ms;
+  --side-close-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+.side-frame {
+  display: none;
+}
+@media (min-width: 721px) {
+  .side::before {
+    content: none;
+  }
+  .side-frame {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    display: block;
+    border: var(--px) solid var(--px-line);
+    background: color-mix(in srgb, var(--paper-2) 90%, transparent);
+    box-shadow:
+      inset 0 var(--px) 0 0 var(--px-hi),
+      inset 0 calc(var(--px) * -1) 0 0 var(--px-lo);
+    transform-origin: left center;
+    will-change: transform;
+  }
+}
+@media (min-width: 721px) {
+  .side-frame {
+    clip-path: var(--px-corners);
+  }
+}
+@media (min-width: 1081px) {
+  /* No width animation: the frame moves with its transform instead. */
+  .side {
+    transition: none;
+  }
+  .app.is-open .side :is(.side-label, .side-heading, .brand-text, .brand-sub) {
+    animation: side-labels var(--side-open-time) ease-out both;
+  }
+  /* The pin follows the edge of the menu, with a transform too. */
+  .side-pin {
+    left: calc(var(--side-gap) + var(--rail-w) - 2px);
+    transition:
+      transform var(--side-close-time) var(--side-close-ease),
+      background var(--dur-2) var(--ease);
+  }
+  .app.is-open .side-pin {
+    left: calc(var(--side-gap) + var(--rail-w) - 2px);
+    transform: translateX(calc(var(--side-w) - var(--rail-w)));
+    transition-duration: var(--side-open-time), var(--dur-2);
+    transition-timing-function: var(--side-open-ease), var(--ease);
+  }
+}
+@keyframes side-labels {
+  from {
+    opacity: 0;
+  }
+}
+:root[data-motion='reduced'] .side :is(.side-label, .side-heading, .brand-text, .brand-sub) {
+  animation: none;
+}
