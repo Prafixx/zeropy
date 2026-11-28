@@ -181,6 +181,10 @@ steps:
       args.file, args.top, args.ignore_case    # 'a.txt', 3, True
       ```
 
+      `nargs="*"` takes any number of words, as a list:
+      `add_argument("numbers", nargs="*")`. `choices=["f", "k"]` allows
+      only these values.
+
       argparse also writes the **help** for `-h`, and for a missing or wrong
       word it prints the usage and an error, and stops the program.
 

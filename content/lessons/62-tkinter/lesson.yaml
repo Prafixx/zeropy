@@ -58,12 +58,19 @@ steps:
       tkinter to call a function later instead:
 
       ```python
+      seconds = 0
+
       def tick():
-          count.set(count.get() + 1)
+          global seconds
+          seconds = seconds + 1
+          clock.config(text=str(seconds))
           root.after(1000, tick)     # call tick again in 1000 ms
 
       root.after(1000, tick)         # the first call, in one second
       ```
+
+      (`clock` is a label. `global` lets the function change `seconds`, as
+      in lesson [[#parameters-and-return]].)
 
       `after` returns at once, so the window stays alive. Long work (a big
       download) freezes the window too: keep each event short.
@@ -180,8 +187,13 @@ steps:
       `pack()` puts the widgets under each other. Some options:
 
       - `pack(pady=10)`: 10 pixels of room above and below.
+        `pady=(10, 0)`: 10 above, 0 below. `padx` is the same for left
+        and right.
       - `pack(side="left")`: next to each other, from the left.
       - `pack(fill="x")`: as wide as the window.
+
+      A label can get its own letters: `font=("Arial", 16)` is the font
+      and its size.
 
       A widget is only shown after `pack()`. To change a label, use
       `label.config(text=...)`: `label.text = ...` changes nothing on the

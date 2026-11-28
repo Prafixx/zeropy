@@ -187,7 +187,8 @@ steps:
       ```
 
       One try can have several `except` blocks. `as error` gives the error
-      a name, so you can print its message.
+      a name, so you can print its message. One `except` can also catch
+      two kinds, in a tuple: `except (ValueError, KeyError):`.
 
       ## Catch what comes from outside
 

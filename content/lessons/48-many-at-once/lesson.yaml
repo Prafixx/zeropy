@@ -744,13 +744,13 @@ review:
           return "hi"
 
       task = hello()
-      print(type(task).__name__)
+      print(type(task))
       print(asyncio.run(task))
     explain: >-
       Calling an `async def` function does not run it: it gives a coroutine.
       `asyncio.run` runs it and gives its result.
     misconceptions:
-      - answer: "str\nhi"
+      - answer: "<class 'str'>\nhi"
         say: "`hello()` has not run yet. It is a coroutine until something awaits or runs it."
   - kind: mcq
     id: r-block

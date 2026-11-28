@@ -47,7 +47,9 @@ steps:
       ```
 
       The value is kept in `self._celsius` (a leading `_` means "inside
-      use"). The code that uses the class does not change: it still writes
+      use"). It must be another name: `self.celsius = value` inside the
+      setter would run the setter again, and again, until a
+      `RecursionError`. The code that uses the class does not change: it still writes
       `t.celsius = 25` and reads `t.fahrenheit`. A property without a setter
       is read-only: `t.fahrenheit = 3` raises an AttributeError.
     keys:

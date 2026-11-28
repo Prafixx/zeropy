@@ -73,6 +73,7 @@ steps:
       - Every function knows its own name: `greet.__name__` is `"greet"`.
       - A **docstring** is a text in quotes on the first line of a function
         body. It says what the function does, and `help()` shows it.
+        Python keeps it in `greet.__doc__`.
       - Without `@functools.wraps(func)`, the new function has the name
         `wrapper` and no docstring. With it, it keeps those of `func`.
       - Do not forget `return`: a wrapper without it gives back `None`.

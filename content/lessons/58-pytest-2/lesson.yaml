@@ -44,6 +44,9 @@ steps:
       with its values: `test_to_int[12-12]`, `test_to_int[ 7 -7]`... When a
       row fails, the name tells you which one.
 
+      Two `parametrize` lines on one test combine every row of one with
+      every row of the other: 3 rows and 2 rows make 6 tests.
+
       A new case is now one new line, so you add more of them, and more of
       the hard ones: **borders** (0, the last allowed value, one more),
       empty texts and lists, and wrong input.
@@ -386,7 +389,8 @@ steps:
         test files there, not in your project.
       - `monkeypatch`: changes something for one test only, like
         `monkeypatch.setattr("builtins.input", lambda prompt: "yes")`: now
-        `input()` answers `"yes"`. After the test, all is as before.
+        `input()` answers `"yes"`. (`builtins` is the module of Python's
+        own functions, like `input` and `print`.) After the test, all is as before.
       - `capsys`: `capsys.readouterr().out` is what the test printed.
     keys:
       - code: "@pytest.fixture"

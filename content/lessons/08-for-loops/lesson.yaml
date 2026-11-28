@@ -69,7 +69,9 @@ steps:
       So `range(5)` gives five values, and the block runs five times.
 
       After the loop, the name keeps the last value: after
-      `for n in range(5):`, `n` is 4.
+      `for n in range(5):`, `n` is 4. When the block does not use the
+      value, programmers often call it `_`: `for _ in range(3):` only
+      repeats the block three times.
 
       ## A text is a row too
 

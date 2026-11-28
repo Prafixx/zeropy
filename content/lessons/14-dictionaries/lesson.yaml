@@ -185,6 +185,8 @@ steps:
         means: "One round for each pair: the key and its value."
       - code: "d.values()"
         means: "Only the values, for example for `sum(d.values())`."
+      - code: "list(d)"
+        means: "A list of the keys, in order."
 
   # 6. DRILL -----------------------------------------------------------------
   - id: drill

@@ -84,6 +84,15 @@ steps:
         indented block`. Add 4 spaces to the lines of the block.
       - No colon: `SyntaxError: expected ':'`. Add `:` at the end of the
         line with `if`, `elif` or `else`.
+
+      ## A value from a choice
+
+      When an `if` only chooses between two values, Python has a short
+      form in one line: `value_a if condition else value_b`.
+
+      ```python
+      word = "even" if number % 2 == 0 else "odd"
+      ```
     keys:
       - code: "if x > 0:"
         means: "The first question. Always the start."

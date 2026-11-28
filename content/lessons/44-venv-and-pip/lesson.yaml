@@ -246,6 +246,10 @@ steps:
       | Write the list into a file | `pip freeze > requirements.txt` |
       | Install everything in the file | `pip install -r requirements.txt` |
 
+      Many guides write `python -m pip install rich`. It does the same, but
+      runs the pip **of exactly this Python**: safe when a computer has
+      more than one Python.
+
       `pip install rich` also installs the packages that `rich` needs, for
       example `Pygments`. pip may say that a new version of pip is
       available: you can ignore that.

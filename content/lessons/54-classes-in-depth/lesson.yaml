@@ -45,6 +45,11 @@ steps:
       gives `a` its own attribute `legs`, which **hides** the class
       attribute, for `a` only. To change the shared value, write to the
       class: `Dog.legs = 3`.
+
+      A **list** in the class is shared too, and easy to change by
+      mistake: `self.members.append(x)` does not make a new attribute, it
+      changes the one list of the class, for every object. A list for each
+      object belongs in `__init__`: `self.members = []`.
     keys:
       - code: "legs = 4"
         means: "In the class: one value for all objects."
@@ -169,6 +174,10 @@ steps:
 
       `getattr` helps when the name is in a variable, for example from a
       file or a list.
+
+      A block can never be empty. When a class or a function has nothing
+      to add yet, write `pass`: a line that does nothing.
+      `class Puppy(Dog): pass` is a Dog with nothing of its own.
     keys:
       - code: "obj.__dict__"
         means: "The attributes of this object, as a dictionary."
@@ -325,6 +334,15 @@ steps:
 
       So `__pin` is not a secret: it is only a name with the class in front.
       Never keep a password in a program and think `__` protects it.
+
+      ## Two words you will read
+
+      - **Encapsulation**: an object keeps its data inside, and other code
+        uses only its methods, like `add()` and `borrow()`. The `_name`
+        convention helps with it.
+      - **Polymorphism**: different classes have a method with the same
+        name, so one loop works for all of them:
+        `for shape in shapes: print(shape.area())`.
 
       Names with two underscores at the start **and** the end, like
       `__init__` or `__dict__`, are Python's own: no mangling for them.
