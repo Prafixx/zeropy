@@ -8008,7 +8008,6 @@ code {
 
 /* The slab: one frame around both buttons. */
 .landing-actions {
-  --px: 4px;
   --frame: color-mix(in srgb, var(--border-strong) 85%, var(--ink));
   --ledge-c: color-mix(in srgb, var(--border-strong) 40%, #05060d);
   --ledge-h: 8px;
@@ -8032,8 +8031,6 @@ code {
   --up: 0px;
   --edge: transparent;
   min-height: 68px;
-  border: 0;
-  border-radius: 0;
   transform: none;
   box-shadow:
     inset 0 var(--px) 0 0 var(--bevel-hi),
@@ -8120,4 +8117,540 @@ code {
 }
 .menu-panel .menu-result:empty {
   display: none;
+}
+
+/* ==========================================================================
+   Pixel boxes (round 5). One look for every box, button and control, like
+   the screens of an old pixel game:
+   - corners cut by one pixel step (no rounding, no plain square);
+   - a frame exactly one pixel thick;
+   - a little depth inside the frame: a light band on top and a dark band
+     at the bottom ("raised": cards, buttons), or the other way round
+     ("sunken": fields, code, answers). A press turns a raised box sunken.
+   The size of one pixel is --px-base in tokens.css. main.ts turns it into
+   --px in whole screen pixels, so edges stay sharp at any zoom.
+   Everything sits inside the box (clip-path and inset shadows), so no box
+   needs room around it, and nothing moves the layout.
+   ========================================================================== */
+:root {
+  --px: calc(var(--px-base, 3) * 1px);
+  --px-s: 2px;
+  --px-line: var(--border-strong);
+  --px-hi: rgb(255 255 255 / 0.7);
+  --px-lo: rgb(29 28 38 / 0.1);
+  --px-corners: polygon(0 var(--px), var(--px) var(--px), var(--px) 0, calc(100% - var(--px)) 0, calc(100% - var(--px)) var(--px), 100% var(--px), 100% calc(100% - var(--px)), calc(100% - var(--px)) calc(100% - var(--px)), calc(100% - var(--px)) 100%, var(--px) 100%, var(--px) calc(100% - var(--px)), 0 calc(100% - var(--px)));
+}
+:root[data-theme='dark'] {
+  --px-hi: rgb(255 255 255 / 0.06);
+  --px-lo: rgb(0 0 0 / 0.3);
+}
+
+/* 1. No rounded corners anywhere, except in the pictures of the lessons
+   (the Pi board, the scenes) where round things are round. */
+:not(.pi, .pi *, .stage *, .stage2d *, .confetti, .confetti *, .sc-ring, [class^='hz-'], [class^='sc-']),
+:not(.pi, .pi *, .stage *, .stage2d *, .confetti, .confetti *)::before,
+:not(.pi, .pi *, .stage *, .stage2d *, .confetti, .confetti *)::after {
+  border-radius: 0 !important;
+}
+
+/* 2. The frame: the same rule for every kind of box. --n is the size of
+   one pixel for this box. */
+:is(
+  /* raised: cards and panels */
+  .px-box, .zp-card, .pane-nav, .pane-body, .today-card, .today-stats, .hero-card, .panel, .keycards,
+  .zp-dialog, .menu-panel, .menu-panel .menu-card, .sheet-card, .next-card, .next-tip,
+  .practice-list, .mistake-row, .know-tile, .know-lesson, .checks, .todo, .local-box, .errcard,
+  .outcomes-box, .done-stats div, .dbg, .dbg-list, .dbg-stack, .mb, .gw, .term-frame, .bench-frame,
+  .bench-files, .stage-frame, .stage, .stage2d, .order-card, .file-card, .chart, .option,
+  .done-practice, .stage-notice, .module, .trace-table, .pane-rows, .playground .split-visual,
+  .playground .legend, .segmented,
+  /* sunken: fields, code, output, answers */
+  .code, .out, .bench-out, .traceback, .predict-input, .blank-input, .sheet-search-row, .bench-args,
+  .dbg-out, .dbg-answer, .term-editor-text, .local-paste, .out-field, .gw-entry, .gw-list,
+  .out-inline, .order-list,
+  :is(input, textarea, select):not([type='radio'], [type='checkbox'], [type='range'], [type='color'], .sr-only, .sheet-search-row *, .mb-page *, .pi *)
+) {
+  --n: var(--px);
+  border-style: solid !important;
+  border-width: var(--n) !important;
+  clip-path: polygon(0 var(--n), var(--n) var(--n), var(--n) 0, calc(100% - var(--n)) 0, calc(100% - var(--n)) var(--n), 100% var(--n), 100% calc(100% - var(--n)), calc(100% - var(--n)) calc(100% - var(--n)), calc(100% - var(--n)) 100%, var(--n) 100%, var(--n) calc(100% - var(--n)), 0 calc(100% - var(--n)));
+  --px-top: var(--px-hi);
+  --px-bottom: var(--px-lo);
+  box-shadow:
+    inset 0 var(--n) 0 0 var(--px-top),
+    inset 0 calc(var(--n) * -1) 0 0 var(--px-bottom) !important;
+  backdrop-filter: none !important;
+}
+/* Sunken boxes: dark on top, light at the bottom, like a hole. */
+:is(
+  .code, .out, .bench-out, .traceback, .predict-input, .blank-input, .sheet-search-row, .bench-args,
+  .dbg-out, .dbg-answer, .term-editor-text, .local-paste, .out-field, .gw-entry, .gw-list,
+  .out-inline, .order-list,
+  :is(input, textarea, select):not([type='radio'], [type='checkbox'], [type='range'], [type='color'], .sr-only, .sheet-search-row *, .mb-page *, .pi *)
+) {
+  --px-top: var(--px-lo);
+  --px-bottom: var(--px-hi);
+}
+/* The default colour of a frame; any box with its own colour keeps it. */
+:where(
+  .px-box, .zp-card, .pane-nav, .pane-body, .today-card, .today-stats, .hero-card, .keycards, .zp-dialog,
+  .menu-panel, .sheet-card, .next-card, .next-tip, .practice-list, .mistake-row, .know-tile,
+  .know-lesson, .checks, .todo, .local-box, .outcomes-box, .done-stats div, .dbg, .mb, .gw,
+  .term-frame, .bench-frame, .stage-frame, .order-card, .file-card, .chart, .module, .pane-rows,
+  .code, .out, .bench-out, .traceback, .sheet-search-row, .segmented
+) {
+  border-color: var(--px-line);
+}
+/* Small things: the corners only, with a smaller pixel. */
+:is(
+  :not(pre) > code, .keycard-code, .chip, .option-key, .stamp, .nav-count, .know-badge, .bench-tab,
+  .mb-tab, .segment, .pane-tab, .meter, .file-mark, .local-num, .worked-num, .worked-goal-num,
+  .diag-num, .type-btn, .hints li, .menu-note-info
+) {
+  --n: var(--px-s);
+  clip-path: polygon(0 var(--n), var(--n) var(--n), var(--n) 0, calc(100% - var(--n)) 0, calc(100% - var(--n)) var(--n), 100% var(--n), 100% calc(100% - var(--n)), calc(100% - var(--n)) calc(100% - var(--n)), calc(100% - var(--n)) 100%, var(--n) 100%, var(--n) calc(100% - var(--n)), 0 calc(100% - var(--n)));
+}
+/* Focus: the frame turns blue (an outline would be cut by the corners). */
+:is(.option, .pane-tab, .know-lesson, .segment, .sheet-search-row, .predict-input, .blank-input,
+  :is(input, textarea, select):not([type='radio'], [type='checkbox'], [type='range'], .sr-only, .mb-page *)):is(:focus-visible, :focus-within) {
+  border-color: var(--info) !important;
+}
+.pane-tab:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 var(--px-s) var(--info);
+}
+
+/* 3. Buttons, icon buttons and the window buttons: the same frame, flat
+   pixel colours, and a press that sinks in (the bands swap, the words go
+   down). No lift and no glow: a pixel button moves only when pressed. */
+:is(.btn, .icon-btn, .titlebar-btn) {
+  --n: var(--px);
+  --up: 0px !important;
+  --px-top: var(--px-hi);
+  --px-bottom: var(--px-lo);
+  border-width: var(--n) !important;
+  clip-path: polygon(0 var(--n), var(--n) var(--n), var(--n) 0, calc(100% - var(--n)) 0, calc(100% - var(--n)) var(--n), 100% var(--n), 100% calc(100% - var(--n)), calc(100% - var(--n)) calc(100% - var(--n)), calc(100% - var(--n)) 100%, var(--n) 100%, var(--n) calc(100% - var(--n)), 0 calc(100% - var(--n)));
+  background-image: none !important;
+  box-shadow:
+    inset 0 var(--n) 0 0 var(--px-top),
+    inset 0 calc(var(--n) * -1) 0 0 var(--px-bottom) !important;
+  transform: none !important;
+}
+:is(.btn, .icon-btn, .titlebar-btn) > * {
+  transition: translate 60ms linear;
+}
+:root .btn.btn-primary {
+  --px-top: color-mix(in srgb, var(--accent) 45%, #fff);
+  --px-bottom: var(--accent-ledge);
+}
+:is(.btn, .icon-btn, .titlebar-btn):active:not(:disabled, [aria-disabled='true']) {
+  --px-top: rgb(0 0 0 / 0.32);
+  --px-bottom: transparent;
+}
+:root .btn.btn-primary:active:not(:disabled, [aria-disabled='true']) {
+  --px-top: var(--accent-ledge);
+  --px-bottom: transparent;
+}
+:is(.btn, .icon-btn, .titlebar-btn):active:not(:disabled, [aria-disabled='true']) > * {
+  translate: 0 1px;
+}
+:is(.btn, .icon-btn, .titlebar-btn):focus-visible {
+  outline: none !important;
+  border-color: var(--info) !important;
+}
+:is(.btn, .icon-btn):is(:disabled, [aria-disabled='true']),
+:root .btn.btn-ghost {
+  --px-top: transparent;
+  --px-bottom: transparent;
+}
+:root .btn.btn-ghost:hover:not(:disabled, [aria-disabled='true']) {
+  --px-top: var(--px-hi);
+  --px-bottom: var(--px-lo);
+}
+
+/* 4. The Home buttons: two buttons apart, the first one clearly first.
+   Same height, side by side, 20px between them; on a phone one under the
+   other, as wide as the claim. */
+.landing-actions {
+  gap: var(--s-5);
+  margin-bottom: 0;
+  background: none;
+  box-shadow: none;
+}
+:root .landing .landing-actions .btn {
+  min-height: 68px;
+  border-color: var(--border-strong);
+  box-shadow:
+    inset 0 var(--n) 0 0 var(--px-top),
+    inset 0 calc(var(--n) * -2) 0 0 var(--px-bottom) !important;
+}
+:root .landing .landing-actions .btn-primary {
+  padding-inline: var(--s-10);
+  border-color: var(--accent-ledge);
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-size: 22px;
+}
+:root .landing .landing-actions .btn:not(.btn-primary) {
+  padding-inline: var(--s-8);
+  background: color-mix(in srgb, var(--paper-2) 82%, transparent);
+  color: var(--ink);
+  font-size: 19px;
+}
+:root .landing .landing-actions .btn-primary:hover:not(:disabled) {
+  background: var(--accent-hover);
+}
+:root .landing .landing-actions .btn:not(.btn-primary):hover:not(:disabled) {
+  border-color: var(--ink-3);
+  background: var(--paper-3);
+}
+:root .landing .landing-actions .btn:active:not(:disabled) {
+  box-shadow:
+    inset 0 calc(var(--n) * 2) 0 0 var(--px-top),
+    inset 0 calc(var(--n) * -1) 0 0 var(--px-bottom) !important;
+}
+:root .landing .landing-actions .btn:active:not(:disabled) > * {
+  translate: 0 2px;
+}
+:root .landing .landing-actions .btn:focus-visible {
+  outline: none;
+  border-color: var(--info);
+}
+@media (min-width: 1280px) and (min-height: 720px) {
+  :root .landing .landing-actions .btn {
+    min-height: 76px;
+  }
+}
+@media (max-width: 560px) {
+  .landing-actions {
+    gap: var(--s-3);
+  }
+  :root .landing .landing-actions .btn {
+    min-height: 60px;
+  }
+  :root .landing .landing-actions .btn-primary,
+  :root .landing .landing-actions .btn:not(.btn-primary) {
+    padding-inline: var(--s-5);
+    font-size: 18px;
+  }
+}
+
+/* 5. The sidebar: the same frame and corners as every box. */
+@media (min-width: 721px) {
+  .side::before {
+    border: var(--px) solid var(--px-line);
+    box-shadow:
+      inset 0 var(--px) 0 0 var(--px-hi),
+      inset 0 calc(var(--px) * -1) 0 0 var(--px-lo);
+    clip-path: var(--px-corners);
+  }
+}
+:root .btn.btn-primary:is(:disabled, [aria-disabled='true']) {
+  --px-top: transparent;
+  --px-bottom: transparent;
+}
+
+/* ==========================================================================
+   Pages with an index (round 5): Mixed practice, Knowledge, Cheat sheet,
+   After the course, See the course. One natural page scroll: the title,
+   then the index and the content as two cards side by side, from the top,
+   with the same room at the bottom in every state. The index stays in
+   view while you scroll only when it fits (two-pane.ts). No inner scroll
+   boxes, no panel pinned to the window.
+   ========================================================================== */
+:root {
+  --page-bottom: var(--s-12);
+}
+.player-main:has(.pane-page) {
+  display: block;
+  overflow-y: auto;
+  padding-bottom: var(--page-bottom);
+}
+.player-main:has(.pane-page) > .step-body,
+.pane-page,
+.pane-wrap {
+  display: block;
+  flex: none;
+  min-height: 0;
+}
+.home:has(.pane-page) {
+  display: block;
+  height: auto;
+}
+.home:has(.pane-page) > .home-main {
+  display: block;
+  overflow: visible;
+  padding-bottom: var(--page-bottom);
+}
+.pane {
+  display: grid;
+  grid-template-columns: minmax(230px, 280px) minmax(0, 1fr);
+  align-items: start;
+  gap: var(--s-6);
+  overflow: visible;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+.pane-nav {
+  overflow: visible;
+  min-height: 0;
+  padding: var(--s-3);
+  background: var(--paper-2);
+}
+.pane.is-nav-sticky .pane-nav {
+  position: sticky;
+  top: var(--s-4);
+}
+.pane-body {
+  min-height: 0;
+  overflow: visible;
+  padding: var(--s-6) var(--s-8) var(--s-8);
+  background: var(--paper-2);
+}
+.pane-body.has-more {
+  -webkit-mask: none;
+  mask: none;
+}
+@media (max-width: 720px) {
+  .pane {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--s-4);
+  }
+  .pane-nav {
+    overflow-x: auto;
+  }
+  .pane-body {
+    padding: var(--s-5) var(--s-4) var(--s-6);
+  }
+}
+
+/* Cheat sheet (round 5): the search as one wide bar with its count inside;
+   in a module, each lesson with its name and a way in, then its facts as
+   small cards in a grid: the code first, what it means under it. */
+.zp-page-head .sheet-search-row {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  width: min(100%, 760px);
+  min-height: 56px;
+  margin-top: var(--s-2);
+  padding: 0 var(--s-4);
+  background: var(--paper-1);
+}
+.sheet-search-row .sheet-search {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font-size: 17px;
+  outline: none;
+}
+.sheet-count {
+  flex: none;
+  color: var(--ink-3);
+  font-size: 14px;
+  white-space: nowrap;
+}
+.sheet-part {
+  max-width: none;
+  justify-items: stretch;
+}
+.sheet-part > .kicker,
+.sheet-part > .pane-title,
+.sheet-part > .muted {
+  justify-self: start;
+}
+.sheet-lesson {
+  display: grid;
+  gap: var(--s-3);
+  margin-top: var(--s-3);
+}
+.sheet-lesson-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s-2) var(--s-4);
+  padding-bottom: var(--s-2);
+  border-bottom: 1px solid var(--border);
+}
+.sheet-lesson-kicker {
+  color: var(--ink-3);
+}
+.sheet-open {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--info);
+  font-size: 14px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.sheet-open:hover {
+  text-decoration: underline;
+}
+.sheet-open.is-done {
+  color: var(--ink-2);
+}
+.sheet-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr));
+  gap: var(--s-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sheet-fact {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: var(--s-2);
+  padding: var(--s-3) var(--s-4) var(--s-4);
+  border-color: var(--border);
+  background: color-mix(in srgb, var(--paper-1) 45%, var(--paper-2));
+}
+.sheet-means {
+  color: var(--ink-2);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+/* Index pages use the width of the window; names in the index wrap
+   instead of being cut with "...". */
+.zp-page.pane-page {
+  max-width: min(1240px, 100%);
+}
+.pane-tab strong,
+.pane-tab small {
+  overflow: visible;
+  text-overflow: clip;
+  white-space: normal;
+}
+
+/* After the course (round 5): what the step is about first, then two cards
+   side by side - what to do, and where to learn it. */
+.next-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  align-items: start;
+  gap: var(--s-4);
+  width: 100%;
+  margin-top: var(--s-2);
+}
+.next-box {
+  display: grid;
+  align-content: start;
+  gap: var(--s-3);
+  padding: var(--s-4) var(--s-5) var(--s-5);
+  border-color: var(--border);
+  background: color-mix(in srgb, var(--paper-1) 45%, var(--paper-2));
+}
+.next-box .next-links {
+  margin: 0;
+  padding: 0;
+  border-top: 0;
+  gap: var(--s-3);
+}
+.next-part .next-ideas {
+  display: grid;
+  gap: var(--s-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--ink-2);
+}
+.next-part .next-ideas li {
+  position: relative;
+  padding-left: 20px;
+  line-height: 1.5;
+}
+.next-part .next-ideas li::before {
+  content: '';
+  position: absolute;
+  left: 2px;
+  top: 0.6em;
+  width: 6px;
+  height: 6px;
+  background: var(--accent);
+}
+.next-part .next-path {
+  counter-reset: next-step;
+  display: grid;
+  gap: var(--s-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.next-part .next-path li {
+  counter-increment: next-step;
+  position: relative;
+  display: grid;
+  gap: 2px;
+  padding-left: 36px;
+  line-height: 1.45;
+}
+.next-part .next-path li::before {
+  content: counter(next-step);
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  background: var(--accent-subtle);
+  color: var(--accent-text);
+  font: var(--display-weight) 13px / 1 var(--font-display);
+  clip-path: polygon(0 2px, 2px 2px, 2px 0, calc(100% - 2px) 0, calc(100% - 2px) 2px, 100% 2px, 100% calc(100% - 2px), calc(100% - 2px) calc(100% - 2px), calc(100% - 2px) 100%, 2px 100%, 2px calc(100% - 2px), 0 calc(100% - 2px));
+}
+.next-part > .pane-text {
+  max-width: 70ch;
+}
+.player-main.is-page > .step-body:has(> .pane-page) {
+  max-width: 1240px;
+}
+
+/* Knowledge: four level tiles in one row; the topics not started yet as a
+   line under them. */
+.pane .know-tiles {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--s-3);
+  width: 100%;
+}
+.pane .know-tile {
+  padding: var(--s-3) var(--s-4);
+}
+.know-fresh {
+  margin: calc(var(--s-2) * -1) 0 0;
+}
+@media (max-width: 720px) {
+  .pane .know-tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Empty pages (Mistakes, Review): the message as a card under the title,
+   at the same place as the content of other pages, not in the middle of
+   the window. */
+.empty-state {
+  width: min(100%, 640px);
+  margin: var(--s-6) auto 0;
+  padding: var(--s-8) var(--s-6);
+  border-top-width: var(--px);
+  background: var(--paper-2);
+}
+:root .player-main .empty-state,
+:root .home-main .empty-state {
+  margin: var(--s-6) auto 0;
+  border-color: var(--px-line);
+}
+:root .pane .know-tiles {
+  border: 0;
+  box-shadow: none;
+}
+:root .stage2d,
+:root .playground .legend {
+  border-color: var(--px-line);
 }

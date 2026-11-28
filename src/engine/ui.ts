@@ -163,7 +163,7 @@ export function panel(kind: PanelKind, title: string, ...body: Child[]): HTMLEle
 export function emptyState(_iconName: string, title: string, text: string, ...actions: (HTMLElement | null)[]): HTMLElement {
   return h(
     'div',
-    { class: 'empty-state', role: 'status' },
+    { class: 'empty-state px-box', role: 'status' },
     mascot(64, 'empty-icon'),
     h('h2', { class: 'empty-title' }, title),
     h('p', { class: 'empty-text' }, text),

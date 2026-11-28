@@ -131,7 +131,10 @@ export function mountKnowledge(root: HTMLElement): () => void {
       .slice(0, 3);
     const skippedCount = lessons.filter((l) => isSkipped(l.id)).length;
 
-    const tiles = ORDER.map((level) =>
+    // The four levels of the practiced topics as tiles; the topics not
+    // started yet as one quiet line under them.
+    const fresh = counted.filter((t) => t.level === 'new').length;
+    const tiles = ORDER.filter((level) => level !== 'new').map((level) =>
       h('div', { class: `zp-card know-tile is-${level}` }, h('b', null, String(counted.filter((t) => t.level === level).length)), h('span', null, LEVEL_NAME[level])),
     );
 
@@ -147,6 +150,7 @@ export function mountKnowledge(root: HTMLElement): () => void {
           h('span', { class: 'kicker' }, 'All your topics'),
           h('h2', { class: 'pane-title' }, 'How it stands'),
           h('div', { class: 'zp-grid know-tiles' }, ...tiles),
+          fresh ? h('p', { class: 'muted know-fresh' }, `${fresh} topic${fresh === 1 ? '' : 's'} not started yet.`) : null,
           h('h3', { class: 'pane-subtitle' }, 'Practice your weakest topics'),
           weakest.length
             ? h(

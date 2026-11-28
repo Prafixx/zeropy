@@ -78,6 +78,12 @@
 }
 
 :root {
+  /* The size of one pixel of every box, button and frame (app.css,
+     "Pixel boxes"). Change only this number: 2, 3 or 4. */
+  --px-base: 3;
+}
+
+:root {
   /* Fixed colors of meaning (types in the scenes, the board). */
   --sun: var(--accent);
   --leaf: #1e9e6a;

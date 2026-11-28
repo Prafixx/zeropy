@@ -22,6 +22,20 @@ import { mountKnowledge } from './engine/knowledge-page';
 import { mountTitleBar, updateTitleBar } from './engine/titlebar';
 import { createShell, type Place, type Shell } from './engine/shell';
 
+// The pixel of the boxes (--px-base in tokens.css), in whole screen
+// pixels: at a zoom of 1.42, 3 CSS pixels would be 4.26 screen pixels and
+// the edges would blur. A zoom or a move to another screen changes it.
+function pixelSize(): void {
+  const style = document.documentElement.style;
+  const base = Number(getComputedStyle(document.documentElement).getPropertyValue('--px-base')) || 3;
+  const ratio = window.devicePixelRatio || 1;
+  const whole = (n: number): string => `${Math.max(1, Math.round(n * ratio)) / ratio}px`;
+  style.setProperty('--px', whole(base));
+  style.setProperty('--px-s', whole(Math.max(1, base - 1)));
+}
+pixelSize();
+window.addEventListener('resize', pixelSize);
+
 const root = document.getElementById('app')!;
 let unmount: (() => void) | null = null;
 let shell: Shell | null = null;

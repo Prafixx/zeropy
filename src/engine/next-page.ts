@@ -51,8 +51,12 @@ export function mountNext(root: HTMLElement): () => void {
           h('span', { class: 'kicker' }, `Step ${i + 1} · ${stage.when}`),
           h('h2', { class: 'pane-title' }, stage.title),
           h('p', { class: 'pane-text' }, stage.why),
-          stage.ideas ? h('section', { class: 'pane-block' }, h('h3', { class: 'pane-subtitle' }, 'Ideas to build'), h('ul', { class: 'next-ideas' }, ...stage.ideas.map((idea) => h('li', null, idea)))) : null,
-          h('section', { class: 'pane-block' }, h('h3', { class: 'pane-subtitle' }, 'Free resources'), links(stage.links)),
+          h(
+            'div',
+            { class: 'next-grid' },
+            stage.ideas ? h('section', { class: 'next-box px-box' }, h('h3', { class: 'pane-subtitle' }, 'Ideas to build'), h('ul', { class: 'next-ideas' }, ...stage.ideas.map((idea) => h('li', null, idea)))) : null,
+            h('section', { class: 'next-box px-box' }, h('h3', { class: 'pane-subtitle' }, 'Free resources'), links(stage.links)),
+          ),
         ),
     })),
     ...data.branches.map((branch, i) => ({
@@ -67,8 +71,12 @@ export function mountNext(root: HTMLElement): () => void {
           h('span', { class: 'kicker' }, 'A branch'),
           h('h2', { class: 'pane-title' }, branch.title),
           h('p', { class: 'pane-text' }, branch.why),
-          h('section', { class: 'pane-block' }, h('h3', { class: 'pane-subtitle' }, 'The way, step by step'), h('ol', { class: 'next-path' }, ...branch.path.map((p) => h('li', null, h('strong', null, p.step), h('span', null, p.detail))))),
-          h('section', { class: 'pane-block' }, h('h3', { class: 'pane-subtitle' }, 'Free resources'), links(branch.links)),
+          h(
+            'div',
+            { class: 'next-grid' },
+            h('section', { class: 'next-box px-box' }, h('h3', { class: 'pane-subtitle' }, 'The way, step by step'), h('ol', { class: 'next-path' }, ...branch.path.map((p) => h('li', null, h('strong', null, p.step), h('span', null, p.detail))))),
+            h('section', { class: 'next-box px-box' }, h('h3', { class: 'pane-subtitle' }, 'Free resources'), links(branch.links)),
+          ),
         ),
     })),
     {
@@ -82,8 +90,12 @@ export function mountNext(root: HTMLElement): () => void {
           { class: 'pane-part next-part' },
           h('span', { class: 'kicker' }, 'Later'),
           h('h2', { class: 'pane-title' }, data.languages.title),
-          h('ol', { class: 'next-path' }, ...data.languages.items.map((l) => h('li', null, h('strong', null, l.name), h('span', null, l.why)))),
-          links([data.languages.link]),
+          h(
+            'div',
+            { class: 'next-grid' },
+            h('section', { class: 'next-box px-box' }, h('h3', { class: 'pane-subtitle' }, 'In this order'), h('ol', { class: 'next-path' }, ...data.languages.items.map((l) => h('li', null, h('strong', null, l.name), h('span', null, l.why))))),
+            h('section', { class: 'next-box px-box' }, h('h3', { class: 'pane-subtitle' }, 'Free resources'), links([data.languages.link])),
+          ),
         ),
     },
     {

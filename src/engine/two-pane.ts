@@ -1,9 +1,9 @@
 // The layout of the pages with many parts (Mixed practice, Knowledge, Cheat
-// sheet, After the course): an index on the left, one part on the right.
-// The panel fits the window, so the page itself does not scroll and no box is
-// ever cut by the edge of the window; a long part scrolls inside its panel,
-// and its edge fades instead of cutting. On a phone the index is a row of
-// chips above the part.
+// sheet, After the course, See the course): an index on the left and one
+// part on the right, as two cards. The page scrolls as a whole, with no
+// inner scroll box. The index stays in view while you scroll, but only when
+// it fits in the window: a taller index scrolls with the page, so it is
+// never cut. On a phone the index is a row of chips above the part.
 import { h } from './ui';
 
 export interface PaneItem {
@@ -18,6 +18,8 @@ export interface PaneItem {
   group?: string;
   /** Draws the part, when it is chosen. */
   render: () => HTMLElement;
+  /** Not in the index: chosen only by the page (the results of a search). */
+  hidden?: boolean;
 }
 
 export interface TwoPane {
@@ -44,6 +46,7 @@ export function twoPane(label: string, items: PaneItem[], initial?: string): Two
       h('span', { class: 'pane-tab-text' }, h('strong', null, item.label), item.note ? h('small', null, item.note) : null),
       item.extra ?? null,
     );
+    if (item.hidden) button.hidden = true;
     button.addEventListener('click', () => select(item.id, false));
     buttons.set(item.id, button);
     nav.append(button);
@@ -53,7 +56,7 @@ export function twoPane(label: string, items: PaneItem[], initial?: string): Two
   nav.addEventListener('keydown', (event) => {
     if (!['ArrowDown', 'ArrowUp', 'ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
     event.preventDefault();
-    const ids = items.map((i) => i.id);
+    const ids = items.filter((i) => !i.hidden).map((i) => i.id);
     let at = ids.indexOf(chosen);
     if (event.key === 'Home') at = 0;
     else if (event.key === 'End') at = ids.length - 1;
@@ -61,12 +64,16 @@ export function twoPane(label: string, items: PaneItem[], initial?: string): Two
     select(ids[at], true);
   });
 
-  // A part longer than its panel: the edge fades while there is more below.
-  const fade = (): void => {
-    body.classList.toggle('has-more', body.scrollHeight - body.scrollTop - body.clientHeight > 4);
+  const pane = h('div', { class: 'pane' }, nav, body);
+  /** The element that scrolls the page. */
+  const scroller = (): HTMLElement | null => pane.closest<HTMLElement>('.player-main, .app-page');
+  // The index stays in view only when it fits in the window.
+  const stick = (): void => {
+    const box = scroller();
+    pane.classList.toggle('is-nav-sticky', Boolean(box) && nav.offsetHeight + 32 <= (box?.clientHeight ?? 0));
   };
-  body.addEventListener('scroll', fade, { passive: true });
-  new ResizeObserver(fade).observe(body);
+  new ResizeObserver(stick).observe(nav);
+  window.addEventListener('resize', stick);
 
   function select(id: string, focus = false): void {
     const item = items.find((i) => i.id === id) ?? items[0];
@@ -80,11 +87,16 @@ export function twoPane(label: string, items: PaneItem[], initial?: string): Two
     }
     body.setAttribute('aria-labelledby', `pane-${item.id}`);
     body.replaceChildren(item.render());
-    body.scrollTop = 0;
-    requestAnimationFrame(fade);
+    // The page was scrolled down past the top of the part: show its top.
+    const box = scroller();
+    if (box && body.getBoundingClientRect().top < box.getBoundingClientRect().top) {
+      box.scrollTop -= box.getBoundingClientRect().top - body.getBoundingClientRect().top + 16;
+    }
     const button = buttons.get(item.id);
-    if (focus) button?.focus();
-    button?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    if (focus) button?.focus({ preventScroll: true });
+    // On a phone the index is a row: bring the chosen chip into view.
+    if (nav.scrollWidth > nav.clientWidth) button?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    requestAnimationFrame(stick);
   }
 
   function mark(ids: Set<string> | null): void {
@@ -95,5 +107,5 @@ export function twoPane(label: string, items: PaneItem[], initial?: string): Two
   }
 
   select(initial ?? items[0]?.id ?? '');
-  return { el: h('div', { class: 'pane' }, nav, body), current: () => chosen, select, mark };
+  return { el: pane, current: () => chosen, select, mark };
 }
