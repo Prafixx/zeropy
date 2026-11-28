@@ -645,7 +645,7 @@ review:
         why: "Then use `in` on the set. One pass to make the set, then about one step for each check."
       - text: "Use `while` instead of `for`"
         why: "The kind of loop does not matter. The search inside it is the slow part."
-      - text: "Make the set inside the loop"
+      - text: "Make the set inside the loop, new in every round"
         why: "Then every round reads the whole list again: still slow."
   - kind: spot
     id: r-index

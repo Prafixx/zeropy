@@ -395,7 +395,7 @@ steps:
             why: "The 2 bytes of é became 2 wrong characters."
           - text: "The word was typed with a wrong key"
             why: "The bytes are right, the reading is wrong."
-          - text: "The font of the page has no letter é"
+          - text: "The font that the page uses has no letter é in it"
             why: "A missing font shows boxes, not other letters."
       - kind: mcq
         id: q-hex

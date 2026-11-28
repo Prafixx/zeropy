@@ -173,7 +173,7 @@ steps:
           - text: "`cd games`, then `python snake.py`"
             correct: true
             why: "First go into the folder, then run the file there. `python games/snake.py` also works."
-          - text: "`python snake.py` right here"
+          - text: "`python snake.py` right here, in `python-course`"
             why: "`snake.py` is not in `python-course` itself, but in `games`."
           - text: "`cd snake.py`"
             why: "`cd` goes into folders. A file is run with `python`."
@@ -305,8 +305,8 @@ steps:
           - text: "`python3 hello.py`"
             correct: true
             why: "On macOS and Linux, the command is usually `python3`."
-          - text: "`py hello.py`"
-            why: "`py` is the Windows launcher."
+          - text: "`python.exe hello.py`"
+            why: "`python.exe` is the name of the program on Windows. On a Mac, the command is `python3`."
           - text: "`run hello.py`"
             why: "There is no `run` command."
       - kind: mcq

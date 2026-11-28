@@ -902,6 +902,12 @@ code {
   display: grid;
   place-items: center;
 }
+.stage-hint.stage-cut {
+  padding-inline: var(--s-4);
+  line-height: 1.35;
+  color: var(--ink);
+  text-wrap: balance;
+}
 .stage-notice {
   position: absolute;
   top: 10px;

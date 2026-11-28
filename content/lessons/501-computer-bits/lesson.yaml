@@ -419,7 +419,7 @@ review:
       - text: "`int(\"1010\", 2)`"
         correct: true
         why: "The 2 says: read it as binary."
-      - text: "`int(\"1010\")`"
+      - text: "`int(\"1010\", 10)`"
         why: "That reads it as decimal: one thousand and ten."
       - text: "`bin(\"1010\")`"
         why: "`bin()` goes the other way, from a number to binary text."

@@ -670,6 +670,9 @@ export interface RunResult {
   steps: TraceStep[];
   /** Only with trace: one event for each start of a for-loop. */
   feeds?: FeedEvent[];
+  /** Only with trace: the steps show only the start of the run (too many
+   * lines, or too many calls inside calls). */
+  traceCut?: 'lines' | 'depth' | null;
   checks: CheckResult[];
   /** The text files in the folder after the run (first case). */
   files?: Record<string, string>;

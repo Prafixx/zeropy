@@ -717,7 +717,7 @@ review:
       - text: "The values of the row that failed"
         correct: true
         why: "Here 0 and 0.0: pytest adds the values of the row to the name."
-      - text: "The line number of the test"
+      - text: "The line number of the test in the file"
         why: "The line is shown in the details below the name."
       - text: "That 0 tests passed"
         why: "It is the name of one test."

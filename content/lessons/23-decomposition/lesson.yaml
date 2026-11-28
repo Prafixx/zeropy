@@ -274,7 +274,7 @@ steps:
             why: "A name with \"and\" shows that the function does more than one job."
           - text: "The name is too long for Python"
             why: "Python accepts long names. The problem is the number of jobs."
-          - text: "Nothing. Fewer functions are better"
+          - text: "Nothing. Fewer and longer functions are better to read"
             why: "Small functions are easier to test and to change."
       - kind: mcq
         id: d-print

@@ -150,7 +150,7 @@ steps:
           - text: "`KeyError` is a child class of `LookupError`"
             correct: true
             why: "A branch catches its class and all its children."
-          - text: "Because every error is a LookupError"
+          - text: "Because every error in Python is also a LookupError"
             why: "Only `IndexError` and `KeyError` (and a few more) are."
           - text: "Because it is the first branch"
             why: "Being first is not enough: the error must be of that class or a child of it."
@@ -389,7 +389,7 @@ steps:
             why: "And sys.exit(), and hides them. Catch the errors you expect, or `Exception` at the top."
           - text: "It is a syntax error"
             why: "It is allowed. That is why it is dangerous."
-          - text: "It is slower than one `except`"
+          - text: "It is slower than one `except` with a class"
             why: "Speed is not the problem."
       - kind: predict
         id: q-reraise
@@ -470,7 +470,7 @@ review:
       - text: "Where it can do something about it"
         correct: true
         why: "Often near the user. Deep down, catching often only hides the problem."
-      - text: "In every function, to be safe"
+      - text: "In every function, so that nothing can ever crash"
         why: "That hides bugs and makes the code long."
       - text: "Never: errors must stop it"
         why: "Expected errors, like a missing file, should be caught."
@@ -494,7 +494,7 @@ review:
       - text: "`Exception`, or a child of it"
         correct: true
         why: "Like `ValueError`. Then `except Exception` catches it, and Ctrl+C still works."
-      - text: "`BaseException`, the top"
+      - text: "`BaseException`, the top of the error tree"
         why: "That is for system errors like Ctrl+C."
       - text: "`object`, like any class"
         why: "Only classes of the error tree can be raised."

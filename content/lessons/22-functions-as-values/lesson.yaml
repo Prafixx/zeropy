@@ -442,7 +442,7 @@ steps:
             why: "Call it to use it: `make_multiplier(3)(4)` is 12."
           - text: "The number 3"
             why: "It gives back the inner function."
-          - text: "Nothing: it only prints"
+          - text: "Nothing: it only prints the numbers times 3"
             why: "It gives back the function `multiply`."
 
   # 10. REVIEW ---------------------------------------------------------------

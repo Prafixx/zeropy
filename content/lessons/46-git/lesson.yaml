@@ -296,7 +296,7 @@ steps:
           - text: "An editor that waits for the message"
             correct: true
             why: "Without `-m`, git opens an editor (often Vim). Press Esc, type `:q!`, Enter: you leave it without a commit. Then use `-m`."
-          - text: "git crashed: close the terminal"
+          - text: "git crashed: close the terminal and try again"
             why: "Nothing crashed. It is an editor, and `:q!` leaves it."
           - text: "The history of the project"
             why: "That is `git log`. This screen waits for a message."
@@ -671,7 +671,7 @@ review:
       - text: "`git status`"
         correct: true
         why: "Run it often: it also says what to do next."
-      - text: "`git log`"
+      - text: "`git log --oneline`"
         why: "`log` shows the commits."
       - text: "`git init`"
         why: "`init` makes a repository."
@@ -697,8 +697,8 @@ review:
         why: "Without `-c`, `git switch` goes to a branch that exists."
       - text: "`git merge fix-title`"
         why: "`merge` brings the commits of a branch into the one you are on."
-      - text: "`git init fix-title`"
-        why: "That makes a new repository."
+      - text: "`git branch --list fix-title`"
+        why: "`--list` only shows the branches with that name. It makes nothing."
   - kind: mcq
     id: r-identity
     objective: O1
@@ -707,7 +707,7 @@ review:
       - text: "Your name and email"
         correct: true
         why: "Set them in `git config`: `git config --global user.name \"...\"` and `user.email`."
-      - text: "A GitHub account"
+      - text: "A GitHub account that is signed in"
         why: "Commits are local. They do not need GitHub."
       - text: "A `.gitignore`"
         why: "`.gitignore` is not needed for a commit."

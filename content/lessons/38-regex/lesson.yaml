@@ -327,7 +327,7 @@ steps:
         - text: "The time is only one part of the text"
           correct: true
           why: "`fullmatch` would need the whole sentence to be a time: it is for checking a whole text. `search` finds the shape inside a longer text."
-        - text: "`fullmatch` cannot use groups"
+        - text: "`fullmatch` cannot use groups with parentheses"
           why: "It can. The reason is the rest of the sentence around the time."
         - text: "`search` is faster"
           why: "Speed is not the reason. `fullmatch` would give `None` for this sentence."

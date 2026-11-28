@@ -265,8 +265,8 @@ steps:
           - text: "`with open(\"log.txt\", \"a\") as f:` and `f.write(line + \"\\n\")`"
             correct: true
             why: "`\"a\"` adds at the end. The old lines stay."
-          - text: "`Path(\"log.txt\").write_text(line + \"\\n\")`"
-            why: "This replaces the file: only the last line would stay."
+          - text: "`with open(\"log.txt\", \"w\") as f:` and `f.write(line + \"\\n\")`"
+            why: "`\"w\"` empties the file first: only the last line would stay."
           - text: "`Path(\"log.txt\").read_text(line)`"
             why: "`read_text` reads. It does not write."
       - kind: predict

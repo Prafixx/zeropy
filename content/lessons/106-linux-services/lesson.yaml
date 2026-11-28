@@ -147,7 +147,7 @@ steps:
           - text: "About 410 MB (`available`)"
             correct: true
             why: "`available` counts the free memory and the cache that can be given back."
-          - text: "About 150 MB (`free`)"
+          - text: "About 150 MB (the `free` column)"
             why: "`free` is too small: the cache (`buff/cache`) can be given back too. Read `available`."
           - text: "3.7 GB (`total`)"
             why: "That is all the memory, also the part in use."

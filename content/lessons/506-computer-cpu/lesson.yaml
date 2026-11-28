@@ -484,7 +484,7 @@ steps:
             why: "The next fetch then reads from the new address."
           - text: "The program itself"
             why: "The program stays the same."
-          - text: "The registers A to D"
+          - text: "The registers A to D, and the flags"
             why: "Only `pc` changes."
       - kind: mcq
         id: q-loop

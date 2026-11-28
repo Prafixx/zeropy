@@ -530,7 +530,7 @@ review:
       - text: "Nothing of its body yet"
         correct: true
         why: "It runs at the first next(): calling a generator function only makes the generator."
-      - text: "The whole function"
+      - text: "The whole function, up to the end"
         why: "It runs step by step, when asked."
       - text: "The first line"
         why: "Not even the first line."

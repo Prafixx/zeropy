@@ -584,7 +584,7 @@ review:
         why: "After the star, a parameter is only reached by its name."
       - text: "Because `sep` is text"
         why: "The type is not the reason. The place after the star is."
-      - text: "You do not have to: `print('a', 'b', '-')` works the same"
+      - text: "You do not have to: `print('a', 'b', '-')` works the same, because `sep` is the last parameter"
         why: "That prints `a b -`: the `'-'` is one more object."
 
 # "Practice more": extra exercises, not shown in the lesson (practice page).

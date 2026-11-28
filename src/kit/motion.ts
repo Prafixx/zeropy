@@ -53,11 +53,14 @@ export function finished(tl: gsap.core.Animation): Promise<void> {
   });
 }
 
-/** An empty list of elements becomes a plain object: GSAP then has nothing
- * to move and prints no "target not found" warning. */
+/** An empty list of elements becomes one element that is not on the page:
+ * GSAP then moves nothing that is seen and prints no "target not found"
+ * warning (a plain object would not take clearProps). */
+let nothing: HTMLElement | null = null;
 function some(target: gsap.TweenTarget): gsap.TweenTarget {
   const list = target as ArrayLike<unknown> | null;
-  return list && typeof list === 'object' && !(list instanceof Element) && 'length' in list && list.length === 0 ? {} : target;
+  const empty = list && typeof list === 'object' && !(list instanceof Element) && 'length' in list && list.length === 0;
+  return empty ? (nothing ??= document.createElement('i')) : target;
 }
 
 /** A finished tween: the end state, set at once. */

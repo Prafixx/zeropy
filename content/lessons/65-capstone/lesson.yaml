@@ -532,7 +532,7 @@ steps:
           - text: "What it does, how to start and test it"
             correct: true
             why: "It is the first page that others (and you, later) read."
-          - text: "All the code again, for safety"
+          - text: "All the code of the program again, in case a file is lost"
             why: "The code is in its files."
           - text: "Nothing: it is optional"
             why: "A project without a README is hard to use for anyone else."
@@ -567,7 +567,7 @@ review:
         why: "Each part rests on the one before, and each ends with a commit."
       - text: "Ship it first, then write the code and the tests"
         why: "There is nothing to ship before the code."
-      - text: "The window first, the tests at the very end"
+      - text: "The window first, so you see it, then the logic, and the tests at the very end"
         why: "Tests help most while you write the code."
   - kind: mcq
     id: r-logic

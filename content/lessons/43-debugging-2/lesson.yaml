@@ -203,7 +203,7 @@ steps:
           - text: "4: the line has not run yet"
             correct: true
             why: "The debugger stops before the line runs."
-          - text: "3: the line already ran"
+          - text: "3: the line already ran, so it stays"
             why: "The marked line is the next one to run."
           - text: "You cannot know"
             why: "The line adds 1 to 3."

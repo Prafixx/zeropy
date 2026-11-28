@@ -291,7 +291,7 @@ steps:
             why: "It starts with `/`, the top: it works from any directory."
           - text: "`music/songs`"
             why: "This is relative: it starts from where you are."
-          - text: "`../pi/music`"
+          - text: "`../home/pi/music`"
             why: "This starts from one level above where you are: relative."
       - kind: mcq
         id: q-up

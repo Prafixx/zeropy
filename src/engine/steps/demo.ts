@@ -367,6 +367,14 @@ export function renderDemo(step: DemoStep, ctx: StepContext, options: DemoOption
       await sleep(260);
     }
     if (mine !== token || disposed) return;
+    // A long or very deep run: the picture shows only its start (harness.py).
+    if (result.traceCut) {
+      const why =
+        result.traceCut === 'depth'
+          ? 'The picture stops here: more than 25 calls ran one inside the other. The output shows the whole run.'
+          : 'The picture shows only the first 400 lines that ran. The output shows the whole run.';
+      frame.append(h('div', { class: 'stage-hint stage-cut' }, why));
+    }
     const errorLine = result.error?.line ?? null;
     bench.markLine(errorLine, 'error');
     visual?.show(

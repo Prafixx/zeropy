@@ -640,7 +640,7 @@ steps:
           - text: "It needs no window, so a test can check it easily"
             correct: true
             why: "Logic without tkinter is plain Python: fast and easy to test."
-          - text: "Classes cannot have methods that add"
+          - text: "Classes cannot have methods that add items to a list"
             why: "They can. Keeping the logic apart is what makes it testable."
           - text: "tkinter forbids functions"
             why: "The window calls plain functions all the time."
@@ -685,7 +685,7 @@ review:
       - text: "In an attribute of the app: `self.count`"
         correct: true
         why: "Every method can read and change it through `self`."
-      - text: "In the text of a label only"
+      - text: "In the text of a label, which shows it on the screen"
         why: "A label shows it. The value itself lives in the object."
       - text: "In a local name of `__init__`"
         why: "That is gone when `__init__` ends."
@@ -697,7 +697,7 @@ review:
       - text: "`listbox.insert(tk.END, \"Buy milk\")`"
         correct: true
         why: "`tk.END` is after the last line."
-      - text: "`listbox.append(\"Buy milk\")`"
+      - text: "`listbox.append(tk.END, \"Buy milk\")`"
         why: "A Listbox has no `append`. Use `insert`."
       - text: "`listbox.text = \"Buy milk\"`"
         why: "That changes nothing on the screen."

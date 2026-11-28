@@ -626,7 +626,7 @@ review:
       - text: "`label.config(text=\"Done\")`"
         correct: true
         why: "`config` changes an option, and the window shows it."
-      - text: "`label.text = \"Done\"`"
+      - text: "`label.text = \"Done\"; label.update()`"
         why: "That changes nothing on the screen."
       - text: "`label = \"Done\"`"
         why: "Then `label` is a text, and the widget is lost."

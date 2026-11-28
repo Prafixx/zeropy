@@ -567,7 +567,7 @@ review:
       - text: "No: every check must be green first"
         correct: true
         why: "Approvals do not replace passing tests."
-      - text: "Yes: two approvals are enough"
+      - text: "Yes: two approvals are enough to merge it"
         why: "Branch protection asks for both."
       - text: "Yes, if the author agrees"
         why: "The rule is the same for everyone."

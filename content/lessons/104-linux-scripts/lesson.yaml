@@ -358,7 +358,7 @@ review:
       - text: "`sudo apt install htop`"
         correct: true
         why: "`apt` installs, `sudo` gives it the right to change the system."
-      - text: "`apt install htop`"
+      - text: "`apt install htop --assume-yes`"
         why: "Without `sudo`, apt says: are you root?"
       - text: "`install htop`"
         why: "The tool is `apt`."

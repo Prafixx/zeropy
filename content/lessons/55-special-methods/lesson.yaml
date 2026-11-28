@@ -530,7 +530,7 @@ steps:
           - text: "The class itself, called cls"
             correct: true
             why: "So it can make objects: `cls(...)`."
-          - text: "The object, called self"
+          - text: "The object it is called on, named self"
             why: "That is a normal method."
           - text: "Nothing"
             why: "That is a staticmethod."
@@ -577,7 +577,7 @@ review:
         why: "It would repeat forever. The property has the name `age`; the stored value needs another name."
       - text: "Underscores are faster to read"
         why: "It is about the name, not speed."
-      - text: "Python forbids `self.age` in a class"
+      - text: "Python forbids `self.age` inside a class with a property"
         why: "Python allows it. The problem is the endless loop."
   - kind: mcq
     id: r-static
@@ -589,7 +589,7 @@ review:
         why: "It belongs to the class's topic, but needs neither the object nor the class, like `Date.is_leap(2024)`."
       - text: "For every method of a class"
         why: "Most methods need self."
-      - text: "To make objects from a text"
+      - text: "To make new objects from a text, like `Date.from_text(...)`"
         why: "That is a classmethod."
   - kind: mcq
     id: r-add

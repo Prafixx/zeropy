@@ -655,7 +655,7 @@ steps:
           - text: "`(Swimmer, Flyer)`, the direct parents"
             correct: true
             why: "`__mro__` would also have `Duck` and `object`."
-          - text: "`(Duck, Swimmer, Flyer, object)`"
+          - text: "`(Duck, Swimmer, Flyer, object)`, every class in order"
             why: "That is the MRO. `__bases__` has only the direct parents."
           - text: "`object`"
             why: "`object` is a parent only of classes without other parents."
@@ -676,7 +676,7 @@ review:
       - text: "In the class, outside the methods"
         correct: true
         why: "Like `legs = 4` under `class Dog:`."
-      - text: "In `__init__`, with `self.`"
+      - text: "In `__init__`, with `self.` before the name"
         why: "That gives each object its own value."
       - text: "In a global variable"
         why: "A class attribute belongs to the class."

@@ -462,7 +462,7 @@ review:
         why: "`label=` on each `plot`. The legend shows each label with its color."
       - text: "Two `plt.title` calls"
         why: "A chart has one title."
-      - text: "Two `plt.show()` calls"
+      - text: "Two `plt.show()` calls, one for each line"
         why: "That would make two charts."
   - kind: mcq
     id: r-zero

@@ -286,8 +286,8 @@ review:
       - text: "`mkdir -p a/b/c`"
         correct: true
         why: "`-p` makes the parent directories too."
-      - text: "`mkdir a/b/c`"
-        why: "Without `-p`, `mkdir` fails because `a` does not exist."
+      - text: "`mkdir a && mkdir a/b/c`"
+        why: "Without `-p`, `mkdir` fails: `a` exists now, but `a/b` does not."
       - text: "`touch a/b/c`"
         why: "`touch` makes a file, not directories."
   - kind: mcq

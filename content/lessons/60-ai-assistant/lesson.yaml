@@ -471,7 +471,7 @@ steps:
             why: "It would run any program from the internet as root."
           - text: "Run it: the assistant tested it"
             why: "It did not, and it cannot know that the site is safe."
-          - text: "Run it without sudo, to be safe"
+          - text: "Run it, but without sudo, so it cannot break anything"
             why: "Without understanding it, any version is a risk."
       - kind: mcq
         id: q-works-once
@@ -526,7 +526,7 @@ review:
       - text: "`help(str.removeprefix)`, or the docs"
         correct: true
         why: "Or the page of `str` on docs.python.org. If help finds it, it exists, and it says what it does."
-      - text: "Ask the AI again if it is sure"
+      - text: "Ask the AI again if it is really sure the method exists"
         why: "It may repeat the same mistake. Check in Python or the docs."
       - text: "It exists if it sounds right"
         why: "Invented names sound right too."

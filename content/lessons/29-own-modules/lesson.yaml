@@ -140,7 +140,7 @@ steps:
           - text: "A list of the names in the module"
             correct: true
             why: "Like `euros` and `with_vat`, and some names that start with `__`, like `__name__`: Python adds them."
-          - text: "The folder of the module"
+          - text: "The folder of the module, with the files in it"
             why: "That is in `helpers.__file__`. `dir` lists names."
           - text: "The text of the file"
             why: "`dir` lists the names that the module has."

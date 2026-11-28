@@ -1485,6 +1485,8 @@ def _execute(src, case, trace, index=0, pytest=False):
     # made the page freeze for a minute.
     depth = [0]
     recording = [True]
+    # Why the stepper shows only a part of the run: "lines" or "depth".
+    cut = [None]
 
     def stack_of(frame):
         """The function calls that run now, from the outside in, with their own
@@ -1513,8 +1515,10 @@ def _execute(src, case, trace, index=0, pytest=False):
             call_ids[id(frame)] = next_call[0]
             next_call[0] += 1
             depth[0] += 1
-            if depth[0] > _MAX_DEPTH:
+            if depth[0] > _MAX_DEPTH and recording[0]:
                 recording[0] = False
+                if trace:
+                    cut[0] = cut[0] or "depth"
         elif event == "line":
             ran[0] += 1
             if ran[0] > _MAX_LINES:
@@ -1523,6 +1527,8 @@ def _execute(src, case, trace, index=0, pytest=False):
                 steps.append(
                     {"line": frame.f_lineno, "vars": _snapshot(ns), "out": len(out.getvalue()), "stack": stack_of(frame)}
                 )
+            elif trace and recording[0]:
+                cut[0] = cut[0] or "lines"
         elif event == "return" and not frame.f_code.co_name.startswith("<"):
             depth[0] -= 1
             if not (trace and recording[0] and len(steps) < _MAX_STEPS):
@@ -1637,7 +1643,7 @@ def _execute(src, case, trace, index=0, pytest=False):
                 "ret": step.get("ret"),
             }
         )
-    return {"inputs": list(case.get("stdin") or []), "asked": asked[0], "ns": ns, "pre": pre, "stdout": stdout, "error": error, "steps": shifted, "feeds": feeds, "vars": final, "tree": tree, "src": src, "home": home, "files": files, "start_files": dict(case.get("files") or {}), "web_log": web_log, "test_results": test_results, "gui": _gui.state, "ext": ext, "exit_code": exit_code, "argv": list(case.get("argv") or [])}
+    return {"inputs": list(case.get("stdin") or []), "asked": asked[0], "ns": ns, "pre": pre, "stdout": stdout, "error": error, "steps": shifted, "feeds": feeds, "vars": final, "tree": tree, "src": src, "home": home, "files": files, "start_files": dict(case.get("files") or {}), "web_log": web_log, "test_results": test_results, "gui": _gui.state, "ext": ext, "exit_code": exit_code, "argv": list(case.get("argv") or []), "trace_cut": cut[0]}
 
 
 def _reset_logging():
@@ -1974,6 +1980,7 @@ def run(request_json):
             "vars": first["vars"],
             "steps": first["steps"],
             "feeds": first["feeds"],
+            "traceCut": first.get("trace_cut"),
             "checks": checks,
             "files": first["files"],
             "exitCode": first["exit_code"],

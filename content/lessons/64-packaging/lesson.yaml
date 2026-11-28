@@ -462,7 +462,7 @@ steps:
             why: "They are large, and each build makes them again."
           - text: "`todo.py`"
             why: "That is your code: it belongs in git."
-          - text: "Nothing: git needs the program"
+          - text: "Nothing: git must keep the program that you built"
             why: "Git keeps the code. The program is built from it."
       - kind: mcq
         id: d-size

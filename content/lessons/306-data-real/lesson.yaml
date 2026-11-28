@@ -405,7 +405,7 @@ steps:
           - text: "`pip install scikit-learn`"
             correct: true
             why: "In Python you then write `import sklearn`."
-          - text: "`pip install sklearn`"
+          - text: "`pip install sklearn --upgrade`"
             why: "That old name does not install the library. Use `scikit-learn`."
           - text: "`import scikit-learn`"
             why: "`import` uses a library that is already installed. And the name in Python is `sklearn`."
