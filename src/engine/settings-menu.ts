@@ -129,9 +129,6 @@ export function settingsButton(options: { side?: boolean } = {}): HTMLElement {
       ),
     );
     const about = updateBlock();
-    about.className = 'menu-card menu-about';
-    about.querySelector('legend')?.classList.add('kicker', 'menu-card-title');
-    about.querySelector('.btn')?.classList.add('menu-foot');
     // A title bar; one card for the look, then two cards side by side.
     const shut = h('button', { type: 'button', class: 'icon-btn menu-close', 'aria-label': 'Close the settings', title: 'Close' }, icon('close', 16));
     shut.addEventListener('click', () => {

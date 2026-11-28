@@ -55,12 +55,16 @@ function failure(reason: Reason | undefined, retryAfter?: number | null): string
   }
 }
 
-/** A small block for the settings menu: the version and the check button. */
+/** A small block for the settings menu: the version in a card, and the
+ *  check button under it. */
 export function updateBlock(): HTMLElement {
-  const result = h('p', { class: 'menu-note', 'aria-live': 'polite' });
+  // The web version is always the newest on a fresh load: a check can only
+  // find a page that was open for a long time, and then a reload gets it.
+  const web = window.location.protocol === 'http:' || window.location.protocol === 'https:';
+  const result = h('p', { class: 'menu-note menu-result', 'aria-live': 'polite' });
   const check = h(
     'button',
-    { type: 'button', class: 'btn btn-plain btn-small' },
+    { type: 'button', class: 'btn btn-plain btn-small menu-check' },
     h('span', { class: 'btn-label' }, 'Check for updates'),
   );
   const button = (label: string, onClick: () => void): HTMLButtonElement => {
@@ -140,7 +144,9 @@ export function updateBlock(): HTMLElement {
         newest = (release.tag_name ?? '').replace(/^v/, '');
       }
       if (!newest) throw new Error('no version');
-      if (compareVersions(newest, APP_VERSION) > 0) {
+      if (compareVersions(newest, APP_VERSION) > 0 && web) {
+        result.replaceChildren(`Version ${newest} is ready. `, button('Reload the page', () => window.location.reload()));
+      } else if (compareVersions(newest, APP_VERSION) > 0) {
         result.replaceChildren(
           `Version ${newest} is ready. `,
           h('a', { href: PAGE, target: '_blank', rel: 'noopener noreferrer' }, 'Open the download page'),
@@ -155,14 +161,17 @@ export function updateBlock(): HTMLElement {
       check.disabled = false;
     }
   });
-  // The web version is always the newest: a reload gets it.
-  const web = window.location.protocol === 'http:' || window.location.protocol === 'https:';
   return h(
-    'fieldset',
-    { class: 'menu-group' },
-    h('legend', null, 'About'),
-    h('p', { class: 'menu-version' }, `ZeroPy ${APP_VERSION}`),
-    web ? h('p', { class: 'menu-note' }, 'This is the web version. It is always the newest version.') : check,
-    web ? null : result,
+    'div',
+    { class: 'menu-about-col' },
+    h(
+      'fieldset',
+      { class: 'menu-card menu-about' },
+      h('legend', { class: 'kicker menu-card-title' }, 'About'),
+      h('p', { class: 'menu-version' }, `ZeroPy ${APP_VERSION}`),
+      h('p', { class: 'menu-note' }, web ? 'The web version. A new version comes with the next load of the page.' : 'The desktop app. Updates come from GitHub, only when you ask.'),
+      result,
+    ),
+    check,
   );
 }
