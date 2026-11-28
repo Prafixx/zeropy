@@ -72,6 +72,10 @@ const BY_TYPE: Record<string, Explanation> = {
     what: 'The program did not stop.',
     tryThis: 'Look for a loop that never ends.',
   },
+  RecursionError: {
+    what: 'A function called itself too many times, one call inside the other, and never stopped.',
+    tryThis: 'Give the function a case where it returns without calling itself, and make every call come closer to that case.',
+  },
   TclError: {
     what: 'tkinter does not know this option or value.',
     tryThis: 'Check the name of the option in the message: for example text, fg, bg, font, width, command.',
@@ -171,6 +175,14 @@ const BY_MESSAGE: { type: string; pattern: RegExp; explain: Explanation }[] = [
     explain: {
       what: 'This name is a module, but the program never imported it.',
       tryThis: 'Add the import at the top of the program, for example import math.',
+    },
+  },
+  {
+    type: 'Timeout',
+    pattern: /printed too much text/,
+    explain: {
+      what: 'The program printed too much text, so it was stopped. The output shows the first part.',
+      tryThis: 'Print less: a loop that prints many lines, or one very long text. If a loop never ends, look at its condition.',
     },
   },
   {

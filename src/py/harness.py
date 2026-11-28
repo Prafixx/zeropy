@@ -25,6 +25,7 @@ _FILE = "main.py"
 # No __pycache__ folders next to the learner's files.
 sys.dont_write_bytecode = True
 _MAX_STEPS = 400  # trace steps that are recorded for the stepper
+_MAX_DEPTH = 25  # calls inside calls the stepper records; deeper, it stops recording
 _MAX_LINES = 100_000  # lines a program may run before it is stopped
 # Extensions (gpio.py) add hooks: start(case) before a run, end(exc) after it,
 # finish() for the data of the run, env(data) for the checks. An exception
@@ -69,7 +70,10 @@ class _Stopped(BaseException):
 
 class _Out(io.StringIO):
     def write(self, text):
-        if self.tell() > _MAX_OUTPUT:
+        room = _MAX_OUTPUT - self.tell()
+        if len(text) > room:
+            # Also one very long print stops at the limit, not only many prints.
+            super().write(text[: max(room, 0)])
             raise _Stopped("The program printed too much text.")
         return super().write(text)
 
@@ -259,10 +263,17 @@ def _describe(exc):
     else:
         frames = _own_frames(exc)
         main = [f for f in frames if f.filename == _FILE]
+        if isinstance(exc, RecursionError) and len(frames) >= 2:
+            # The newest call stops at its `def` line; the line to change is
+            # the call that repeats, one frame before.
+            frames_at = frames[:-1]
+            main = [f for f in frames_at if f.filename == _FILE]
+        else:
+            frames_at = frames
         if main:
             line = main[-1].lineno
-        if frames:
-            at = {"file": frames[-1].filename, "line": frames[-1].lineno}
+        if frames_at:
+            at = {"file": frames_at[-1].filename, "line": frames_at[-1].lineno}
         message = str(exc)
         text = "".join(
             ["Traceback (most recent call last):\n"]
@@ -1469,6 +1480,11 @@ def _execute(src, case, trace, index=0, pytest=False):
     # after the other, are two calls (two desks) and not one.
     call_ids = {}
     next_call = [1]
+    # How many calls of the program run now. Past _MAX_DEPTH (a deep
+    # recursion) no more steps are recorded: copying every call at every line
+    # made the page freeze for a minute.
+    depth = [0]
+    recording = [True]
 
     def stack_of(frame):
         """The function calls that run now, from the outside in, with their own
@@ -1496,15 +1512,21 @@ def _execute(src, case, trace, index=0, pytest=False):
         if event == "call" and not frame.f_code.co_name.startswith("<"):
             call_ids[id(frame)] = next_call[0]
             next_call[0] += 1
+            depth[0] += 1
+            if depth[0] > _MAX_DEPTH:
+                recording[0] = False
         elif event == "line":
             ran[0] += 1
             if ran[0] > _MAX_LINES:
                 raise _Stopped("The program ran for a very long time.")
-            if trace and len(steps) < _MAX_STEPS:
+            if trace and recording[0] and len(steps) < _MAX_STEPS:
                 steps.append(
                     {"line": frame.f_lineno, "vars": _snapshot(ns), "out": len(out.getvalue()), "stack": stack_of(frame)}
                 )
-        elif event == "return" and trace and not frame.f_code.co_name.startswith("<") and len(steps) < _MAX_STEPS:
+        elif event == "return" and not frame.f_code.co_name.startswith("<"):
+            depth[0] -= 1
+            if not (trace and recording[0] and len(steps) < _MAX_STEPS):
+                return tracer
             # A function ends. One step for the way back, with the value it gives.
             steps.append(
                 {

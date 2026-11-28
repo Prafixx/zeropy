@@ -53,16 +53,23 @@ export function finished(tl: gsap.core.Animation): Promise<void> {
   });
 }
 
+/** An empty list of elements becomes a plain object: GSAP then has nothing
+ * to move and prints no "target not found" warning. */
+function some(target: gsap.TweenTarget): gsap.TweenTarget {
+  const list = target as ArrayLike<unknown> | null;
+  return list && typeof list === 'object' && !(list instanceof Element) && 'length' in list && list.length === 0 ? {} : target;
+}
+
 /** A finished tween: the end state, set at once. */
 function done(target: gsap.TweenTarget, vars: gsap.TweenVars): gsap.core.Tween {
-  return gsap.set(target, vars);
+  return gsap.set(some(target), vars);
 }
 
 /** Place: an element arrives with a short fade and rise. */
 export function place(targets: gsap.TweenTarget, delay = 0): gsap.core.Tween {
   if (reduced) return done(targets, { clearProps: 'transform,opacity' });
   return gsap.fromTo(
-    targets,
+    some(targets),
     { y: 14, opacity: 0 },
     {
       y: 0,
@@ -78,20 +85,20 @@ export function place(targets: gsap.TweenTarget, delay = 0): gsap.core.Tween {
 
 export function leave(target: gsap.TweenTarget): gsap.core.Tween {
   if (reduced) return done(target, { opacity: 0 });
-  return gsap.to(target, { opacity: 0, duration: 0.11, ease: EASE.leave });
+  return gsap.to(some(target), { opacity: 0, duration: 0.11, ease: EASE.leave });
 }
 
 /** A result appears: a short fade, no rotation. */
 export function stamp(target: gsap.TweenTarget): gsap.core.Tween {
   if (reduced) return done(target, { opacity: 1 });
-  return gsap.fromTo(target, { opacity: 0 }, { opacity: 1, duration: DUR.fast, ease: EASE.place });
+  return gsap.fromTo(some(target), { opacity: 0 }, { opacity: 1, duration: DUR.fast, ease: EASE.place });
 }
 
 /** Shake: a short "no" that never blocks the learner. Reduced: no move (the panel says it). */
 export function shake(target: gsap.TweenTarget): gsap.core.Tween {
   if (reduced) return done(target, { clearProps: 'transform' });
   return gsap.fromTo(
-    target,
+    some(target),
     { x: 0 },
     { keyframes: { x: [0, -4, 3, -2, 0] }, duration: 0.24, ease: 'power1.out', clearProps: 'transform' },
   );

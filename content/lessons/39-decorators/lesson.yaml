@@ -754,7 +754,7 @@ extra:
         pass: "The block is timed, then the total is printed"
         hint: "Wrap the loop in `with timer(\"count\"):`, and print in `finally:`."
       - expr: "syntax('With') >= 1 and 'perf_counter' in src and '@contextmanager' in src"
-        pass: "A context manager with perf_counter, used with with"
+        pass: "A context manager with `perf_counter`, used with `with`"
         hint: "`@contextmanager def timer(label):` with `start = time.perf_counter()`."
     hints:
       - "`@contextmanager` and `def timer(label):`."

@@ -4737,10 +4737,14 @@ code {
   text-decoration: none;
 }
 .player > .bar .bar-title {
-  display: block;
-  max-width: 220px;
+  /* A long lesson title takes two lines instead of being cut. */
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  max-width: 240px;
   overflow: hidden;
-  text-overflow: ellipsis;
+  white-space: normal;
+  text-wrap: balance;
   font: 600 var(--text-base) / 1.2 var(--font-body);
 }
 .bar-count {
