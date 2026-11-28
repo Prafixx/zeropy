@@ -62,6 +62,10 @@ steps:
       - no start means "from the beginning",
       - no stop means "to the end".
 
+      A third number is the **step**: `s[::2]` takes every second
+      character, and `s[::-1]` walks backwards, so it gives the text
+      reversed.
+
       Slices work the same way on lists.
 
       `in` works on texts too: it asks if one text is a part of another.
@@ -74,6 +78,8 @@ steps:
         means: "The first two: `'ba'`."
       - code: "s[-3:]"
         means: "The last three: `'ana'`."
+      - code: "s[::-1]"
+        means: "The text backwards: `'ananab'`."
       - code: '"nan" in s'
         means: "`True`: it is a part of the text."
 
@@ -170,7 +176,8 @@ steps:
       Methods can follow each other: `name.strip().lower()`.
 
       In an f-string, a format after a colon controls how a number looks:
-      `f"{price:.2f}"` shows two decimals.
+      `f"{price:.2f}"` shows two decimals, and `f"{7:02}"` shows `07`: at
+      least two digits, with a zero in front.
 
       ## Two older ways
 

@@ -45,6 +45,10 @@ steps:
       results. Write `len` **without** brackets: `sorted` calls it, not you.
       Add `reverse=True` to sort from large to small.
 
+      Another useful key is `abs`: `abs(n)` is the distance of `n` from zero,
+      so `abs(-5)` is 5. `sorted(nums, key=abs)` sorts by size, without the
+      minus.
+
       Methods are functions too: `str.upper` is the method `upper` of text,
       as a value. `str.upper("hi")` is the same as `"hi".upper()`.
     keys:
@@ -473,11 +477,11 @@ review:
   - kind: mcq
     id: r-give
     objective: O1
-    prompt: "`button.when_pressed = beep()` and `sorted(w, key=len())` have the same mistake. Which?"
+    prompt: "`max(w, key=str.lower())` and `sorted(w, key=len())` have the same mistake. Which?"
     options:
       - text: "The brackets call the function now"
         correct: true
-        why: "Instead of giving it. Give the function itself: `beep`, `len`."
+        why: "Instead of giving it. Give the function itself: `str.lower`, `len`."
       - text: "They miss an import at the top"
         why: "Both functions exist. The brackets are the problem."
       - text: "There is no mistake in them"

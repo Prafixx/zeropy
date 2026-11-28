@@ -117,6 +117,10 @@ steps:
       given in every step: `ROOMS`. To make a bigger game later, you only
       add rooms. The code stays the same.
 
+      A name in capital letters, like `ROOMS`, tells the reader: this is
+      fixed data, and the program does not change it. It is only a habit
+      of programmers: Python itself does not stop a change.
+
       ## The plan
 
       Each step is one small function with a clear job. You test it with

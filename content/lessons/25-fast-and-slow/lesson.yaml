@@ -176,6 +176,9 @@ steps:
       Each step throws away half of what is left. A million values become
       500,000, then 250,000 ... and after about **20** steps, one value.
 
+      Long numbers are easier to read with `_` between the groups of
+      digits. Python ignores it: `2_000_000` is two million.
+
       ```python
       def find(nums, target):
           low, high = 0, len(nums) - 1      # the part that is left

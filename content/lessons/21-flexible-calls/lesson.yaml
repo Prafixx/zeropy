@@ -38,6 +38,10 @@ steps:
       `zip` stops at the end of the **shortest** list. Values that have no
       partner are left out, with no error.
 
+      `zip` gives its pairs one at a time, to a loop. To see them all at
+      once, make a list of them: `list(zip([1, 2], ["a", "b"]))` is
+      `[(1, 'a'), (2, 'b')]`.
+
       Pairs are also what `dict()` needs:
 
       ```python

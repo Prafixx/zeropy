@@ -176,7 +176,10 @@ steps:
 
       **Parameters** are names for the values that a call gets. The
       arguments go to the parameters in order: the first to the first, the
-      second to the second. The number must be the same.
+      second to the second. The number must be the same, or the call stops
+      with a `TypeError`, for example
+      `area() missing 1 required positional argument: 'height'`, or
+      `greet() takes 1 positional argument but 2 were given`.
 
       **`return`** ends the call and gives one value back. The value takes
       the place of the call: in `a = area(3, 4)`, the call becomes 12.
@@ -186,7 +189,16 @@ steps:
       - `print` shows a value on the screen, for the user.
       - `return` gives a value back to the code, so the code can use it.
 
-      A function with no `return` gives back `None`: "nothing".
+      A function with no `return` gives back `None`: "nothing". Its type
+      is `NoneType`, so `None + 1` stops with a `TypeError` that names
+      `NoneType`.
+
+      ## Names of a call
+
+      The parameters, and every name made inside the block, belong to
+      **this call**. When the call ends, they are gone. A line after the
+      call that uses such a name gives a `NameError`. To use a result
+      outside, `return` it.
     keys:
       - code: "def area(width, height):"
         means: "Two parameters."

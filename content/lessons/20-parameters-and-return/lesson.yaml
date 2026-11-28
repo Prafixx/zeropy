@@ -78,6 +78,24 @@ steps:
       A call can name the parameter: `greet(greeting="Hey", name="Cleo")`.
       Then the order does not matter, and the call is easier to read.
       `print` has one too: `print("a", "b", sep="-")` prints `a-b`.
+      A name that the function does not have stops the call with a
+      `TypeError`: `greet(nam="Ana")` gives
+      `got an unexpected keyword argument 'nam'`.
+
+      ## A list as a default: a trap
+
+      Python makes a default value **one time**, when it reads the `def`.
+      So a list as a default is the **same** list in every call: what one
+      call appends, the next call sees. Use `None` as the default, and make
+      a new list inside:
+
+      ```python
+      def add_score(score, scores=None):
+          if scores is None:
+              scores = []
+          scores.append(score)
+          return scores
+      ```
     keys:
       - code: 'def greet(name, greeting="Hello"):'
         means: "`greeting` is optional. Without it, it is `\"Hello\"`."
@@ -192,6 +210,10 @@ steps:
       Python leaves the function at the first `return` that runs. The lines
       after it do not run.
 
+      An empty list, an empty text and an empty dictionary count as false.
+      So `if not numbers:` means "if the list is empty". It is a good first
+      line before `min(numbers)`.
+
       ```
       def sign(n):
           if n < 0:
@@ -204,6 +226,10 @@ steps:
       A name that a function creates belongs to the call: it is **local**.
       Outside, a name with the same spelling is a different box, and the
       function does not change it. To get a new value out, use `return`.
+
+      Each call has its own desk of names. When `total` calls `square`, the
+      desk of `total` stays open and waits; the desk of `square` closes when
+      it gives back its value.
 
       ## `global`, and why to avoid it
 

@@ -109,6 +109,16 @@ steps:
       One rule: do not give your own file the name of a module you use,
       like `random.py`. Then `import random` loads your file instead of the
       real module.
+
+      ## Three errors of imports
+
+      - No `import` line: `NameError: name 'math' is not defined`.
+      - A wrong module name: `import maths` stops with
+        `ModuleNotFoundError: No module named 'maths'`.
+      - A wrong name after the dot: `math.squareroot(9)` stops with
+        `AttributeError: module 'math' has no attribute 'squareroot'`.
+        An **attribute** is a name after a dot. Check the spelling in the
+        docs.
     keys:
       - code: "import random"
         means: "One name `random`. Use `random.randint(1, 6)`."
@@ -116,6 +126,10 @@ steps:
         means: "The name `date` directly. Use `date(2026, 12, 25)`."
       - code: "math.sqrt(16)"
         means: "The dot reaches a tool inside the module."
+      - code: "AttributeError"
+        means: "A wrong name after a dot, like `math.squareroot`."
+      - code: "ModuleNotFoundError"
+        means: "A wrong module name in an `import`."
 
   # 3. PREDICT ---------------------------------------------------------------
   - id: predict-math
@@ -182,6 +196,7 @@ steps:
       d.weekday()                     # 0 is Monday ... 6 is Sunday
       ```
 
+      `d.strftime("%A")` gives the name of the weekday, like `Thursday`.
       `date.today()` gives the date of today. Its result changes every
       day, so tests use fixed dates.
     keys:

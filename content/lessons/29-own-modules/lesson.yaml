@@ -39,6 +39,9 @@ steps:
 
       import helpers as h            # a shorter name
       h.euros(5)
+
+      from helpers import euros as e # one name, with a shorter name
+      e(5)
       ```
 
       `import` **runs** the file of the module, from top to bottom, **one
@@ -251,6 +254,19 @@ steps:
       The first match wins. So a file **`random.py` of your own**, next to
       your program, hides the real `random`. Never name your files like a
       module that you use.
+
+      `sys.path` is a normal list. To import from a folder that is not in it,
+      one program can add the folder at the front:
+
+      ```python
+      import sys
+      sys.path.insert(0, "tools")
+      ```
+
+      One trap: two modules that import each other at the top. When `a.py`
+      imports `b`, and `b.py` imports `a`, one of them is only **half
+      loaded** when the other needs a name from it. Move the shared code into
+      a third module that both import.
 
       ## Three errors
 
@@ -500,6 +516,10 @@ steps:
       the code counts at once. (`-e` means editable; `.` means this folder.)
 
       Python reads TOML with the module `tomllib`, which comes with it.
+      `tomllib.loads(text)` gives a dictionary: one key for each section.
+      To get the text of the file, `Path("pyproject.toml").read_text()`
+      (from the module `pathlib`) reads the whole file at once. Module 5
+      shows files in depth.
     keys:
       - code: "pyproject.toml"
         means: "The description of a package: name, version, dependencies."

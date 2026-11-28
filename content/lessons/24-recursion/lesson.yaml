@@ -43,6 +43,11 @@ steps:
       - the **base case**: a small input with a direct answer, and no call;
       - the **recursive case**: a call on a **smaller** input.
 
+      A classic example is the **factorial**: the factorial of 4 is
+      `4 * 3 * 2 * 1`, which is 24. So `factorial(n)` is
+      `n * factorial(n - 1)`, and the base case is `factorial(1)`, which
+      is 1.
+
       Each call has its own `n`, in its own box on the **call stack**: a
       pile of the calls that are not finished yet. The calls wait for each
       other, then end in reverse order. (The lesson on the debugger shows

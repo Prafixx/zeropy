@@ -172,7 +172,8 @@ steps:
       list is made, and you do not need an `=`.
 
       To ask if a value is in a list, use `in`. The answer is `True` or
-      `False`, so `in` fits in an `if`.
+      `False`, so `in` fits in an `if`. `not in` asks the opposite:
+      `"tea" not in basket` is `True` when the value is missing.
 
       In lesson [[#for-loops]], `for` walked through the characters of a text. It walks
       through a list the same way: one value in each round, in order.
