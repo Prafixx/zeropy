@@ -172,6 +172,9 @@ steps:
       Round brackets make the order clear: in `not (3 > 1)`, Python computes
       `3 > 1` first.
 
+      Python can also ask two comparisons at once: `0 <= x <= 100` means
+      `0 <= x and x <= 100`.
+
       Each side of `and` and `or` must be a full question. Write
       `day == "Sat" or day == "Sun"`. The short form `day == "Sat" or "Sun"`
       does not work: it is always true.

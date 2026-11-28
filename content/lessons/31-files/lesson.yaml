@@ -108,13 +108,19 @@ steps:
 
       ## Read
 
+      In a text, `\n` is **one** character: a line break. A file of two
+      lines is one text like `"Ana 7\nBen 9\n"`.
+
       - `path.read_text()` gives the whole file as one text.
       - `.splitlines()` cuts it into a list of lines, **without** the `\n`
-        at the end of each line.
-      - `path.exists()` is `True` if the file is there.
+        at the end of each line. (`split("\n")` would also give an empty
+        text after the last `\n`.)
+      - `path.exists()` is `True` if the file is there. Reading a file that
+        is not there stops with a `FileNotFoundError`.
 
       A path also knows its parts: `inside.name` is `"scores.txt"`,
-      `inside.suffix` is `".txt"`, `inside.stem` is `"scores"`.
+      `inside.suffix` is `".txt"`, `inside.stem` is `"scores"`, and
+      `inside.parent` is the folder `data`.
     keys:
       - code: 'Path("data") / "scores.txt"'
         means: "A path to a file inside the folder `data`."
@@ -180,7 +186,8 @@ steps:
       ```
 
       `open(path, "a")` opens the file to **append**: new text goes to the
-      end. `with` closes the file when its block ends. `write` does not
+      end. The letter is the **mode**: `"a"` appends, `"w"` replaces the
+      file, `"r"` only reads. `with` closes the file when its block ends. `write` does not
       add a line break: write `\n` yourself.
 
       Many lines at once: `path.write_text("\n".join(items) + "\n")`.
@@ -196,7 +203,7 @@ steps:
       - code: 'open(path, "a")'
         means: "Open to add at the end. `\"w\"` would replace."
       - code: 'f.write("eggs\n")'
-        means: "Writes the text, and `\n` ends the line."
+        means: "Writes the text, and `\\n` ends the line."
 
   # 5. DRILL -----------------------------------------------------------------
   - id: drill

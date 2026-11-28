@@ -177,7 +177,9 @@ steps:
 
       In an f-string, a format after a colon controls how a number looks:
       `f"{price:.2f}"` shows two decimals, and `f"{7:02}"` shows `07`: at
-      least two digits, with a zero in front.
+      least two digits, with a zero in front. `:g` leaves out a `.0`
+      that is not needed: `f"{3.0:g}"` is `3`, and `f"{11.5:g}"` is
+      `11.5`.
 
       ## Two older ways
 

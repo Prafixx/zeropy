@@ -121,7 +121,13 @@ steps:
 
       Two surprises: a tuple comes back as a list, and the keys of an
       object are always texts. JSON cannot hold a set, a date or a
-      function.
+      function: `json.dumps` stops with a `TypeError` that says
+      `is not JSON serializable`.
+
+      JSON texts always use **double** quotes. `str(data)` gives Python's
+      own form, with single quotes, like `{'a': 1}`. That is not JSON:
+      `json.loads` stops with a `JSONDecodeError`. Always save with
+      `json.dumps`.
     keys:
       - code: "json.dumps(data, indent=2)"
         means: "Python data to JSON text, easy to read."
@@ -265,7 +271,7 @@ steps:
 
           numbers = json.loads("[3, 1, 2]")
           print(numbers + [4])
-          print(type(numbers).__name__)
+          print(type(numbers))
         explain: "A JSON array becomes a Python list, so all list operations work."
 
   # 6. WORKED EXAMPLE --------------------------------------------------------

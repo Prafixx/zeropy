@@ -42,6 +42,11 @@ steps:
 
       A `bytes` value is written `b'...'`. Bytes that are not plain ASCII
       letters show as `\xNN`, two hexadecimal digits: `\xc3` is 195.
+
+      **Hexadecimal** counts with 16 digits: `0` to `9`, then `a` to `f`
+      for 10 to 15. So `c3` is 12 × 16 + 3 = 195, and two hex digits hold
+      every byte from `00` to `ff` (255). `data.hex(" ")` shows the bytes
+      this way: `'63 61 66 c3 a9'`.
     keys:
       - code: "\"é\".encode()"
         means: "`b'\\xc3\\xa9'`: text to bytes, with UTF-8."
@@ -391,6 +396,10 @@ steps:
       code. The download page of this app shows the SHA-256 of each
       installer: if your file gives the same code, the download is complete
       and not changed. `digest.update(chunk)` adds the bytes part by part.
+
+      `io.BytesIO(b"...")` (module `io`) is a file in memory: it has
+      `read()` like an open binary file. Tests use it, so they need no
+      real file. `io.StringIO("...")` is the same for text.
 
       ## An old file in another encoding
 

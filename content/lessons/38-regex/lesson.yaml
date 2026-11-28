@@ -42,6 +42,7 @@ steps:
       | `[aeiou]` | one of these characters; `[a-z]`: one from a to z |
       | `+` | the thing before it, one or more times |
       | `{4}` | the thing before it, exactly 4 times |
+      | `{2,5}` | the thing before it, 2 to 5 times |
       | `?` | the thing before it, or nothing |
 
       So `\d+` is "one or more digits", and `\d{4}` is "exactly four
@@ -267,6 +268,9 @@ steps:
       if m:
           print(m.group(1), m.group(2))    # 18 30
       ```
+
+      `m.groups()` gives all groups at once, as a tuple:
+      `hours, minutes = m.groups()`.
 
       Always check for `None` first: `search` gives `None` when the text
       has no such place.

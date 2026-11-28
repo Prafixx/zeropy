@@ -201,6 +201,8 @@ steps:
         means: "Replaces the value at index 1."
       - code: "basket.pop()"
         means: "Takes out the last value."
+      - code: "basket.pop(0)"
+        means: "Takes out the value at index 0: the first one."
       - code: 'basket.remove("milk")'
         means: "Takes out the first value that is equal to `\"milk\"`."
       - code: '"tea" in basket'

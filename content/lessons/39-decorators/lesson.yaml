@@ -52,6 +52,34 @@ steps:
 
       You will meet many decorators: later in this course `@dataclass` and
       `@property`, and in web programs `@app.route(...)`.
+
+      ## A wrapper for any function
+
+      The `wrapper` above takes exactly one value. To wrap **any** function,
+      give it `*args` and `**kwargs`, and pass them on:
+
+      ```python
+      import functools
+
+
+      def log(func):
+          @functools.wraps(func)
+          def wrapper(*args, **kwargs):
+              print("calling", func.__name__)
+              return func(*args, **kwargs)
+          return wrapper
+      ```
+
+      - Every function knows its own name: `greet.__name__` is `"greet"`.
+      - A **docstring** is a text in quotes on the first line of a function
+        body. It says what the function does, and `help()` shows it.
+      - Without `@functools.wraps(func)`, the new function has the name
+        `wrapper` and no docstring. With it, it keeps those of `func`.
+      - Do not forget `return`: a wrapper without it gives back `None`.
+
+      A function can also hold values of its own, as attributes:
+      `wrapper.calls = 0` makes a counter that stays between calls. And in
+      an f-string, `{value!r}` shows `repr(value)`, with quotes for a text.
     keys:
       - code: "@shout above def greet"
         means: "The same as greet = shout(greet)."

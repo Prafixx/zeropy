@@ -34,6 +34,10 @@ steps:
       `readline()` gives `''` (an empty text) at the end of the file. A
       file remembers where it is, so each read goes on from there.
 
+      To see the line endings, print `repr(line)`: it shows the text as
+      you would write it in code, with quotes and `\n`, like
+      `'start\n'`.
+
       The usual way is a `for` loop over the file: it reads **one line at a
       time**, so it works for a file of any size. `readlines()` puts all
       lines in memory at once, which is fine for small files.
@@ -196,6 +200,10 @@ steps:
       program can read it, move back with `f.seek(0)`, and write.
 
       `"x"` is the safe way to make a file: it never overwrites one.
+      `Path(name).is_dir()` asks first if a name is a folder.
+
+      After you write in `"r+"` mode, `f.truncate()` cuts off the old text
+      that is left after the place where you stopped writing.
 
       The errors of files are all kinds of `OSError`:
 
@@ -390,8 +398,9 @@ steps:
       ```
 
       A program that uses relative paths works only when it is started in
-      the right folder. `Path(__file__).parent / "prices.csv"` is the file
-      next to the program, wherever it was started.
+      the right folder. `__file__` is the path of the program file
+      itself, so `Path(__file__).parent / "prices.csv"` is the file next
+      to the program, wherever it was started.
     keys:
       - code: "Path.cwd()"
         means: "The working folder."

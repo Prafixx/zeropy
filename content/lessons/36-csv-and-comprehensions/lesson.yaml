@@ -76,7 +76,9 @@ steps:
       ```
 
       Read it like a sentence: "`n * n`, for each `n` in `numbers`". The
-      `if` part is optional. The result is always a **new** list.
+      `if` part is optional. The result is always a **new** list. A long
+      comprehension can go on to the next line: inside brackets, Python
+      reads on until the bracket closes.
 
       ## A dictionary
 
@@ -84,7 +86,9 @@ steps:
       lengths = {w: len(w) for w in words}
       ```
 
-      Curly brackets and `key: value` make a dictionary.
+      Curly brackets and `key: value` make a dictionary. Curly brackets
+      with only a value make a **set**: `{w[0] for w in words}` is the set
+      of the first letters, each one only once.
 
       ## Sum, count, the biggest
 
@@ -219,6 +223,11 @@ steps:
       Each row is a dictionary: the names of the columns are its keys.
       Every value is a **text**, also `"12.50"`. Turn it into a number with
       `float()` or `int()` before you compute.
+
+      Texts compare character by character, like words in a dictionary:
+      `"9" > "10"` is `True`, because the first characters already decide,
+      and `9` comes after `1`. So `max` of texts can give a wrong "biggest
+      number". Compare numbers, not texts.
 
       ## Write
 

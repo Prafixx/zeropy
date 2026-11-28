@@ -44,6 +44,23 @@ steps:
       works like a `while` that calls `next()` until `StopIteration`. An
       iterator only goes **forward**, one value at a time, and remembers
       where it is.
+
+      ## Your own iterator: yield
+
+      A function with `yield` in it is a **generator function**. A call
+      runs nothing yet: it gives back a generator. Each `next()` runs the
+      body until the next `yield`, hands out that value, and **pauses**
+      there. The next `next()` goes on from the pause. When the body
+      ends, the generator is done.
+
+      ```python
+      def three():
+          yield 1
+          yield 2
+          yield 3
+
+      list(three())     # [1, 2, 3]
+      ```
     keys:
       - code: "iter(values)"
         means: "Get an iterator: a cursor on the values."
@@ -51,6 +68,8 @@ steps:
         means: "The next value."
       - code: "StopIteration"
         means: "No values left: for ends here."
+      - code: "yield n"
+        means: "Hand out `n`, and pause here until the next value is asked for."
 
   # 2. DEMO -----------------------------------------------------------------
   - id: yield-demo

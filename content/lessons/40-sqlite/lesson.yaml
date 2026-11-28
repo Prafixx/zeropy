@@ -51,6 +51,25 @@ steps:
 
       SQL words are often written in capitals, so they stand out from your
       names. SQLite does not mind either way.
+
+      ## Ask with SELECT
+
+      ```sql
+      SELECT name, price FROM items WHERE price < 3 ORDER BY price
+      ```
+
+      - `SELECT name, price` chooses the columns; `SELECT *` takes all.
+      - `FROM items` names the table.
+      - `WHERE price < 3` keeps only the rows where this is true. It is
+        optional.
+      - `ORDER BY price` sorts, small to big; `ORDER BY price DESC` sorts
+        big to small.
+      - `WHERE title LIKE '%sea%'` keeps texts that have `sea` anywhere in
+        them: `%` means "any text".
+
+      `con.execute(...)` gives back the rows. A `for` loop takes them one by
+      one, each one a tuple. `.fetchall()` gives a list of all rows, and
+      `.fetchone()` only the first row, or `None` when there is none.
     keys:
       - code: "sqlite3.connect(\"shop.db\")"
         means: "Open the database file. It is made if it is not there."
