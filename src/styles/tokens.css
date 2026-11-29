@@ -1,9 +1,10 @@
 /* Design tokens: pixel workshop, warm paper by day and flat night by dark.
    See .local/docs/design.md. */
 
-/* Two capitals of the pixel title face are hard to read (its Z looks like a
-   2, its C closes into an O on dark), so titles take only Z and C from
-   Silkscreen Bold; every other letter stays Pixelify Sans. */
+/* Some signs of the pixel title face are hard to read: its Z looks like a 2,
+   its C closes into an O on dark, its E looks like a 3 turned round, its 5
+   looks like an S and its 2 like a Z. So titles take Z and C from Silkscreen
+   Bold, E and the numbers from Silkscreen; all else stays Pixelify Sans. */
 @font-face {
   font-family: 'ZeroPy Z';
   src: url('../../node_modules/@fontsource/silkscreen/files/silkscreen-latin-700-normal.woff2') format('woff2');
@@ -11,6 +12,14 @@
   font-display: swap;
   unicode-range: U+0043, U+005A;
   size-adjust: 95%; /* the same cap height as Pixelify */
+}
+@font-face {
+  font-family: 'ZeroPy Z';
+  src: url('../../node_modules/@fontsource/silkscreen/files/silkscreen-latin-400-normal.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+  unicode-range: U+0030-0039, U+0045;
+  size-adjust: 95%;
 }
 
 /* One scale for each thing: color steps, type, space, radii, elevation,
@@ -108,7 +117,7 @@
   --code-fn: #aebfff;
 
   /* Type: pixel for the voice, clean faces for the work. Titles, buttons
-     and numbers in Pixelify Sans (with the Z of Silkscreen); tiny labels in
+     and numbers in Pixelify Sans (Z, C, E and 0 to 9 of Silkscreen); tiny labels in
      Silkscreen caps, like game menus; text in Figtree, open and readable
      for non-native readers; code in JetBrains Mono (clear 0/O and l/1). */
   --font-display: 'ZeroPy Z', 'Pixelify Sans Variable', ui-monospace, monospace;
