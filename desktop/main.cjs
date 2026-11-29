@@ -97,9 +97,10 @@ function getUpdater() {
   if (updater) return updater;
   updater = require('electron-updater').autoUpdater;
   updater.autoDownload = false;
-  // A downloaded update also installs when the app closes, not only after
-  // "Restart now": otherwise it waits forever and the app stays old.
-  updater.autoInstallOnAppQuit = true;
+  // Only "Restart now" installs. An install when the app closes ran unseen,
+  // and people close an app right before they turn the PC off: on 29 Nov 2026
+  // Windows stopped it halfway. The old version was gone, the new one not there.
+  updater.autoInstallOnAppQuit = false;
   updater.allowPrerelease = false;
   updater.logger = null;
   const send = (data) => BrowserWindow.getAllWindows().forEach((w) => w.webContents.send('update:event', data));

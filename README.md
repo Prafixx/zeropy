@@ -136,7 +136,7 @@ Only do this if you downloaded the file from this repository's Releases page.
 ### Update or uninstall
 
 - **Update (version 0.4.0 and newer, installed version):** open the
-  **settings** → **Check for updates** → **Download and install** →
+  **settings** → **Check for updates** → **Download** →
   **Restart now**. The app updates itself, and your progress stays. The
   update is checked against its SHA-512 checksum before it is installed.
 - **Update from 0.3.0 or older, or the portable version:** download the new

@@ -19,6 +19,13 @@ interface UpdateBridge {
 const bridge = (window as unknown as { zeropyUpdates?: UpdateBridge }).zeropyUpdates;
 
 export const APP_VERSION: string = __APP_VERSION__;
+
+/** A version that is downloaded and waits for "Restart now". Kept here, so
+ * the button is still there when the settings are closed and opened again. */
+let ready: string | null = null;
+bridge?.onEvent((event) => {
+  if (event.state === 'ready') ready = event.version ?? '';
+});
 const LATEST = 'https://api.github.com/repos/Prafixx/zeropy/releases/latest';
 const PAGE = 'https://github.com/Prafixx/zeropy/releases/latest';
 
@@ -73,6 +80,14 @@ export function updateBlock(): HTMLElement {
     return el;
   };
 
+  function showReady(): void {
+    result.replaceChildren(
+      `Version ${ready} is downloaded. It is installed when you press Restart now: do not turn off the computer until ZeroPy opens again. Your progress stays. `,
+      button('Restart now', () => void bridge?.install()),
+    );
+  }
+  if (ready !== null) showReady();
+
   // The installed desktop app: one click to download, one to restart.
   async function selfUpdate(): Promise<boolean> {
     if (!bridge) return false;
@@ -92,7 +107,7 @@ export function updateBlock(): HTMLElement {
       return true;
     }
     const size = found.size ? ` (${Math.round(found.size / 1_000_000)} MB)` : '';
-    const get = button('Download and install', () => {
+    const get = button('Download', () => {
       get.disabled = true;
       check.disabled = true;
       result.textContent = 'Downloading… 0%';
@@ -100,10 +115,9 @@ export function updateBlock(): HTMLElement {
         if (event.state === 'progress') result.textContent = `Downloading… ${event.percent ?? 0}%`;
         if (event.state === 'ready') {
           stop();
-          result.replaceChildren(
-            `Version ${event.version ?? found.version} is ready. ZeroPy restarts to finish. Your progress stays. `,
-            button('Restart now', () => void bridge.install()),
-          );
+          ready = event.version ?? found.version ?? '';
+          check.disabled = false;
+          showReady();
         }
         if (event.state === 'error') {
           stop();
@@ -119,7 +133,7 @@ export function updateBlock(): HTMLElement {
         }
       });
     });
-    result.replaceChildren(`Version ${found.version} is ready${size}. `, get);
+    result.replaceChildren(`Version ${found.version} is here${size}. `, get);
     return true;
   }
 
