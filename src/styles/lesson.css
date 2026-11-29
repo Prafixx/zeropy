@@ -633,8 +633,7 @@
   min-width: 3ch;
   margin: 0 1px;
   padding: 0 4px;
-  border: 0;
-  border-bottom: 2px dashed var(--sun);
+  border-color: var(--code-dim);
   background: color-mix(in srgb, var(--code-text) 12%, transparent);
   color: var(--code-text);
   font: inherit;
@@ -646,7 +645,7 @@
   outline-offset: 1px;
 }
 .blank-input.is-right {
-  border-bottom: 2px solid var(--leaf);
+  border-color: var(--leaf);
   background: color-mix(in srgb, var(--leaf) 25%, transparent);
 }
 .code.is-blanks.is-busy {

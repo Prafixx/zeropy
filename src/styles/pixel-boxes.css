@@ -64,13 +64,14 @@
   .menu-panel, .sheet-card, .next-card, .next-tip, .practice-list, .mistake-row, .know-tile,
   .know-lesson, .checks, .todo, .local-box, .outcomes-box, .done-stats div, .dbg, .mb, .gw,
   .term-frame, .bench-frame, .stage-frame, .order-card, .file-card, .chart, .module, .pane-rows,
-  .code, .out, .bench-out, .traceback, .sheet-search-row, .segmented
+  .code, .out, .bench-out, .traceback, .sheet-search-row, .segmented, .order-list
 ) {
   border-color: var(--px-line);
 }
-/* Small things: the corners only, with a smaller pixel. */
+/* Small things: the corners only, with a smaller pixel. Not long inline code:
+   it can break over two lines, and a clip-path shows only the first one. */
 :is(
-  :not(pre) > code, .keycard-code, .chip, .option-key, .stamp, .nav-count, .know-badge, .bench-tab, .bench-add, .bench-newfile,
+  :not(pre) > code:not(:where(.is-long)), .keycard-code, .chip, .option-key, .stamp, .nav-count, .know-badge, .bench-tab, .bench-add, .bench-newfile,
   .mb-tab, .segment, .pane-tab, .meter, .file-mark, .local-num, .worked-num, .worked-goal-num,
   .diag-num, .type-btn, .hints li, .menu-note-info
 ) {
