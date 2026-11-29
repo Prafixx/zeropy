@@ -7959,7 +7959,8 @@ code {
 }
 .menu-panel .menu-actions {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  /* Two in a row only when both labels fit. */
+  grid-template-columns: repeat(auto-fit, minmax(112px, 1fr));
   gap: 6px;
 }
 .menu-panel .menu-actions .btn {
