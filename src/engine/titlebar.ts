@@ -45,8 +45,16 @@ export function mountTitleBar(): void {
   show(false);
   win.onState?.((state) => show(state.full));
   document.addEventListener('keydown', (event) => {
+    // F11: full screen. In a debugger step F11 is "Step into", as in VS Code.
+    if (event.key === 'F11' && !document.querySelector('.dbg')) {
+      event.preventDefault();
+      if (!event.repeat) win.fullScreen?.(!full);
+      return;
+    }
     // Esc closes a dialog or a menu first; only a free Esc leaves full screen.
     if (event.key !== 'Escape' || !full || event.defaultPrevented) return;
+    // In the code editor, Esc and then Tab is the way out of the editor.
+    if ((event.target as Element).closest?.('.cm-editor')) return;
     if (document.querySelector('dialog[open], .menu:not([hidden])')) return;
     win.fullScreen?.(false);
   });

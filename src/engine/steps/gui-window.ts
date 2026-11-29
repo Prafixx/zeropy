@@ -130,12 +130,20 @@ export function createGuiWindow(onEvent: (event: GuiEvent) => void): GuiWindow {
         selections.set(node.id, set);
         el = h('div', { class: 'gw-list', role: 'listbox' });
         (node.items ?? []).forEach((item, i) => {
-          const row = h('div', { class: `gw-item${set.has(i) ? ' is-selected' : ''}`, role: 'option' }, item || ' ');
+          const row = h('div', { class: `gw-item${set.has(i) ? ' is-selected' : ''}`, role: 'option', tabindex: '0', 'aria-selected': String(set.has(i)) }, item || ' ');
           row.addEventListener('click', () => {
             set.clear();
             set.add(i);
-            el.querySelectorAll('.gw-item').forEach((r, j) => r.classList.toggle('is-selected', j === i));
+            el.querySelectorAll('.gw-item').forEach((r, j) => {
+              r.classList.toggle('is-selected', j === i);
+              r.setAttribute('aria-selected', String(j === i));
+            });
             if (node.keys.includes('<<ListboxSelect>>')) send({ action: 'select', id: node.id });
+          });
+          row.addEventListener('keydown', (event) => {
+            if (event.key !== 'Enter' && event.key !== ' ') return;
+            event.preventDefault();
+            row.click();
           });
           el.append(row);
         });

@@ -2,7 +2,7 @@
 // the left (on a phone: a tab bar at the bottom), the page on the right.
 // Lessons do not use it: they open in focus mode, full screen.
 import { brand, settingsButton } from './settings-menu';
-import { dueCards, mistakes } from './store';
+import { dueCards, mistakes, onProgress } from './store';
 import { h, icon } from './ui';
 
 export type Place = 'course' | 'review' | 'practice' | 'mistakes' | 'knowledge' | 'playground' | 'cheatsheet' | 'next';
@@ -127,35 +127,61 @@ export function createShell(root: HTMLElement): Shell {
       });
     }
   };
+  // Where the pointer is. A click on a link moves the focus (focusout), and
+  // that must never fold the menu under the pointer.
+  let overSide = false;
+  let overPin = false;
+  // Only the Tab key keeps the menu open by focus. A link that was clicked
+  // keeps the focus too, but it must not hold the menu open.
+  let byKeys = false;
+  const held = (): boolean =>
+    overSide || overPin || app.classList.contains('is-pinned') || menuOpen() || (byKeys && Boolean(side.querySelector(':focus-visible')));
   const enter = (): void => {
+    overSide = true;
     window.clearTimeout(closeTimer);
+    window.clearTimeout(openTimer);
     openTimer = window.setTimeout(() => setOpen(true), ms('--side-open-delay'));
   };
-  // Only keyboard focus keeps the menu open (to Tab through it). A link that
-  // was clicked keeps the focus too, but it must not hold the menu open.
+  /** Folds the menu after the delay, if nothing holds it open by then. */
   const leave = (): void => {
-    window.clearTimeout(openTimer);
     window.clearTimeout(closeTimer);
     closeTimer = window.setTimeout(() => {
-      if (!app.classList.contains('is-pinned') && !menuOpen() && !side.querySelector(':focus-visible')) setOpen(false);
+      if (!held()) setOpen(false);
     }, ms('--side-close-delay'));
   };
   side.addEventListener('pointerenter', enter);
-  side.addEventListener('pointerleave', leave);
+  side.addEventListener('pointerleave', () => {
+    overSide = false;
+    window.clearTimeout(openTimer);
+    leave();
+  });
   // The pin does not open the menu under the pointer: opening moves the pin
   // to the open edge, and the click would land on what is under it then.
   // It only keeps an open menu open while the pointer is on it.
-  pin.addEventListener('pointerenter', () => window.clearTimeout(closeTimer));
-  pin.addEventListener('pointerleave', leave);
+  pin.addEventListener('pointerenter', () => {
+    overPin = true;
+    window.clearTimeout(closeTimer);
+  });
+  pin.addEventListener('pointerleave', () => {
+    overPin = false;
+    leave();
+  });
   side.addEventListener('focusin', () => {
-    if (side.querySelector(':focus-visible')) setOpen(true);
+    if (byKeys && side.querySelector(':focus-visible')) setOpen(true);
   });
   side.addEventListener('focusout', leave);
+  // These listeners end with the menu (a lesson opens without it).
+  const gone = new AbortController();
+  document.addEventListener('keydown', (event) => event.key === 'Tab' && (byKeys = true), { capture: true, signal: gone.signal });
   // A click outside the menu (also after the Settings menu closes) folds it.
-  document.addEventListener('pointerdown', (event) => {
-    if (!app.isConnected || app.classList.contains('is-pinned')) return;
-    if (!side.contains(event.target as Node) && !pin.contains(event.target as Node)) leave();
-  });
+  document.addEventListener(
+    'pointerdown',
+    (event) => {
+      byKeys = false;
+      if (!side.contains(event.target as Node) && !pin.contains(event.target as Node)) leave();
+    },
+    { capture: true, signal: gone.signal },
+  );
   pin.addEventListener('click', () => {
     const pinned = !app.classList.contains('is-pinned');
     app.classList.toggle('is-pinned', pinned);
@@ -163,10 +189,27 @@ export function createShell(root: HTMLElement): Shell {
     const text = pinned ? 'Let the menu fold again' : 'Keep the menu open';
     pin.setAttribute('aria-label', text);
     pin.title = text;
-    setOpen(pinned || side.matches(':hover'));
+    setOpen(pinned || overSide);
   });
-  wide.addEventListener('change', () => setOpen(app.classList.contains('is-pinned')));
+  wide.addEventListener('change', () => setOpen(app.classList.contains('is-pinned')), { signal: gone.signal });
   root.replaceChildren(app);
+
+  function showCounts(): void {
+    const number: Partial<Record<Place, number>> = { review: dueCards().length, mistakes: mistakes().length };
+    for (const [id, els] of counts) {
+      const n = number[id] ?? 0;
+      for (const el of els) {
+        el.hidden = n === 0;
+        el.textContent = n > 99 ? '99+' : String(n);
+      }
+    }
+  }
+  // After an answer, the counts in the menu change too (not for each letter typed in the playground).
+  let countTimer = 0;
+  const stopCounts = onProgress(() => {
+    window.clearTimeout(countTimer);
+    countTimer = window.setTimeout(showCounts, 300);
+  });
 
   return {
     page,
@@ -179,19 +222,17 @@ export function createShell(root: HTMLElement): Shell {
           else el.removeAttribute('aria-current');
         }
       }
-      const number: Partial<Record<Place, number>> = { review: dueCards().length, mistakes: mistakes().length };
-      for (const [id, els] of counts) {
-        const n = number[id] ?? 0;
-        for (const el of els) {
-          el.hidden = n === 0;
-          el.textContent = n > 99 ? '99+' : String(n);
-        }
-      }
+      showCounts();
       // "More" is current when the page lives under it.
       more.classList.toggle('is-current', !LEARN.some((i) => i.tab && i.id === place));
       page.scrollTo({ top: 0 });
     },
     remove() {
+      gone.abort();
+      stopCounts();
+      window.clearTimeout(countTimer);
+      window.clearTimeout(openTimer);
+      window.clearTimeout(closeTimer);
       app.remove();
     },
   };

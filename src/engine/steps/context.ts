@@ -22,4 +22,7 @@ export interface StepView {
   /** Called after the enter transition. */
   entered?(): void;
   dispose?(): void;
+  /** The learner's code, to keep it when the screen is drawn again. */
+  getCode?(): string;
+  setCode?(code: string): void;
 }

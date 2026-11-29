@@ -1,7 +1,7 @@
 // The lesson player: one engine for every lesson. It knows step types, never
 // lesson content.
 import { confetti, gsap, leave, place, stamp } from '@/kit/motion';
-import { getSettings, onSettings } from '@/kit/settings';
+import { effectiveGraphics, effectiveTheme, onSettings } from '@/kit/settings';
 import { warmPython } from '@/py/runner';
 import { course, getLesson, lastCourseLesson, lessonLabel } from './registry';
 import { confirmDialog } from './dialog';
@@ -112,7 +112,11 @@ export function mountLesson(root: HTMLElement, lessonId: string, startStep?: num
   let view: StepView | null = null;
   let finished = false;
   let primaryAction: () => void = () => undefined;
-  let graphics = getSettings().graphics;
+  let look = `${effectiveGraphics()} ${effectiveTheme()}`;
+  // Each move has a number: a newer move, or leaving the lesson, ends an older
+  // one that still waits for its fade. Without this, Continue and then Close
+  // brought the lesson back into the address after the page had changed.
+  let moves = 0;
 
   // Start Python while the learner watches the hook.
   const idle = window.setTimeout(() => void warmPython().catch(() => undefined), 1500);
@@ -183,9 +187,11 @@ export function mountLesson(root: HTMLElement, lessonId: string, startStep?: num
   async function go(next: number, force = false): Promise<void> {
     if (next < 0 || (next === index && !force)) return;
     if (next >= steps.length) return showDone();
+    const mine = ++moves;
     finished = false;
     if (view) {
       await leave(body);
+      if (mine !== moves) return;
       view.dispose?.();
     }
     index = next;
@@ -227,8 +233,10 @@ export function mountLesson(root: HTMLElement, lessonId: string, startStep?: num
   }
 
   async function showDone(): Promise<void> {
+    const mine = ++moves;
     if (view) {
       await leave(body);
+      if (mine !== moves) return;
       view.dispose?.();
       view = null;
     }
@@ -314,21 +322,32 @@ export function mountLesson(root: HTMLElement, lessonId: string, startStep?: num
     stamp(mark).eventCallback('onComplete', () => confetti(mark, 14));
   }
 
-  const stopSettings = onSettings((settings) => {
-    // A new graphics choice rebuilds the current screen with the new stage.
-    if (settings.graphics === graphics && index >= 0) {
-      const type = steps[index]?.type;
-      if (type !== 'hook' && type !== 'demo') return;
-    }
-    graphics = settings.graphics;
-    if (index >= 0 && index < steps.length) void go(index, true);
+  const stopSettings = onSettings(() => {
+    // A new picture (3D or 2D, light or dark) rebuilds a screen with a stage.
+    // The other screens keep what the learner wrote; so does a demo.
+    const now = `${effectiveGraphics()} ${effectiveTheme()}`;
+    if (now === look) return;
+    look = now;
+    const type = steps[index]?.type;
+    if (finished || (type !== 'hook' && type !== 'demo')) return;
+    const code = view?.getCode?.();
+    const open = type === 'demo' && !primary.disabled;
+    const at = index;
+    void go(at, true).then(() => {
+      if (index !== at || finished) return;
+      if (code !== undefined) view?.setCode?.(code);
+      if (open) setPrimary(at + 1 < steps.length ? 'Continue' : 'Finish lesson', true);
+    });
   });
 
   const reached = lessonState(lesson.id).reached;
-  const wanted = startStep !== undefined ? Math.min(startStep - 1, reached, steps.length - 1) : Math.min(reached, steps.length - 1);
+  // An address like #/lesson/lists/abc opens the step the learner reached.
+  const asked = startStep !== undefined && Number.isInteger(startStep) && startStep >= 1 ? startStep - 1 : reached;
+  const wanted = Math.min(asked, reached, steps.length - 1);
   void go(Math.max(0, wanted));
 
   return () => {
+    moves += 1;
     window.clearTimeout(idle);
     stopSettings();
     view?.dispose?.();

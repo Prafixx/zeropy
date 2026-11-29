@@ -164,6 +164,7 @@ export function mountCheatSheet(root: HTMLElement): () => void {
   );
   root.replaceChildren(page);
   place(page.querySelectorAll('[data-enter]'));
-  search.focus();
+  // Not on a phone: there it would open the keyboard over the page.
+  if (window.matchMedia('(hover: hover)').matches) search.focus();
   return () => undefined;
 }

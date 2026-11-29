@@ -47,18 +47,33 @@ interface Data {
   paths: Record<string, number>;
 }
 
+/** The good entries of one part. A damaged entry (an edited or broken file) is left out: it must not stop the app. */
+function part<T>(value: unknown, good: (v: never) => boolean): Record<string, T> {
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) return {};
+  return Object.fromEntries(
+    Object.entries(value).filter(([, v]) => {
+      try {
+        return good(v as never);
+      } catch {
+        return false;
+      }
+    }),
+  ) as Record<string, T>;
+}
+const isNumber = (v: unknown): boolean => typeof v === 'number' && Number.isFinite(v);
+
 function load(): Data {
   try {
     const raw = JSON.parse(localStorage.getItem(KEY) ?? '{}') as Partial<Data>;
     return {
-      lessons: raw.lessons ?? {},
-      cards: raw.cards ?? {},
-      code: raw.code ?? {},
-      mistakes: raw.mistakes ?? {},
-      practiced: raw.practiced ?? {},
-      knowledge: raw.knowledge ?? {},
-      skipped: raw.skipped ?? {},
-      paths: raw.paths ?? {},
+      lessons: part(raw.lessons, (v: LessonState) => isNumber(v.reached)),
+      cards: part(raw.cards, (v: CardState) => isNumber(v.due) && INTERVALS[v.box] !== undefined),
+      code: part(raw.code, (v: string) => typeof v === 'string'),
+      mistakes: part(raw.mistakes, isNumber),
+      practiced: part(raw.practiced, isNumber),
+      knowledge: part(raw.knowledge, (v: KnowState) => [v.p, v.at, v.n, v.right].every(isNumber)),
+      skipped: part(raw.skipped, isNumber),
+      paths: part(raw.paths, isNumber),
     };
   } catch {
     return empty();
@@ -70,7 +85,22 @@ function empty(): Data {
 }
 
 let data = load();
+const listeners = new Set<() => void>();
 seedKnowledge();
+
+// The app open in a second tab: take over what that tab saved. Without this,
+// each tab wrote its own old copy over the progress of the other.
+window.addEventListener('storage', (event) => {
+  if (event.key !== KEY && event.key !== null) return;
+  data = load();
+  listeners.forEach((fn) => fn());
+});
+
+/** Calls `fn` after each change of the progress. Returns a function that stops it. */
+export function onProgress(fn: () => void): () => void {
+  listeners.add(fn);
+  return () => listeners.delete(fn);
+}
 
 /**
  * Progress from before the knowledge model: the review cards that were
@@ -94,6 +124,7 @@ function save(): void {
   } catch {
     // Storage can be blocked. Progress then lasts for this visit only.
   }
+  listeners.forEach((fn) => fn());
 }
 
 export function lessonState(id: string): LessonState {
@@ -130,9 +161,18 @@ export function dueCards(now = Date.now()): Card[] {
   });
 }
 
+/** The next review. Cards of skipped lessons do not count: they never come. */
 export function nextDue(): number | null {
-  const times = Object.values(data.cards).map((c) => c.due);
+  const times = allCards()
+    .filter((card) => !isSkipped(card.lessonId))
+    .map((card) => data.cards[card.cardId]?.due)
+    .filter((due) => due !== undefined);
   return times.length ? Math.min(...times) : null;
+}
+
+/** Cards the learner can practice at any time: seen before, or of a finished lesson. */
+export function knownCards(): Card[] {
+  return allCards().filter((card) => !isSkipped(card.lessonId) && (card.cardId in data.cards || lessonState(card.lessonId).done));
 }
 
 export function seenCardCount(): number {
@@ -207,7 +247,8 @@ export function mistakes(): Mistake[] {
       const cut = key.indexOf(':');
       return { lessonId: key.slice(0, cut), ref: key.slice(cut + 1), at };
     })
-    .filter((m) => !isSkipped(m.lessonId))
+    // Also without the ones that point to nothing (a task that is gone).
+    .filter((m) => !isSkipped(m.lessonId) && findRef(m.lessonId, m.ref) !== null)
     .sort((a, b) => b.at - a.at);
 }
 
@@ -272,6 +313,7 @@ export function describeWait(due: number, now = Date.now()): string {
   const ms = due - now;
   if (ms <= 0) return 'now';
   if (ms < 90 * MINUTE) return `in ${Math.max(1, Math.round(ms / MINUTE))} minutes`;
+  if (ms < 20 * 60 * MINUTE) return `in ${Math.round(ms / (60 * MINUTE))} hours`;
   if (ms < 36 * 60 * MINUTE) return 'tomorrow';
   return `in ${Math.round(ms / DAY)} days`;
 }

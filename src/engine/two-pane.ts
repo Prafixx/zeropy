@@ -68,11 +68,20 @@ export function twoPane(label: string, items: PaneItem[], initial?: string): Two
   /** The element that scrolls the page. */
   const scroller = (): HTMLElement | null => pane.closest<HTMLElement>('.player-main, .app-page');
   // The index stays in view only when it fits in the window.
+  let shown = false;
   const stick = (): void => {
+    // The page is gone: stop listening (each visit made one more listener).
+    if (pane.isConnected) shown = true;
+    else if (shown) {
+      window.removeEventListener('resize', stick);
+      watcher.disconnect();
+      return;
+    }
     const box = scroller();
     pane.classList.toggle('is-nav-sticky', Boolean(box) && nav.offsetHeight + 32 <= (box?.clientHeight ?? 0));
   };
-  new ResizeObserver(stick).observe(nav);
+  const watcher = new ResizeObserver(stick);
+  watcher.observe(nav);
   window.addEventListener('resize', stick);
 
   function select(id: string, focus = false): void {

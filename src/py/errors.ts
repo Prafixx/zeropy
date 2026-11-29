@@ -28,6 +28,10 @@ const BY_TYPE: Record<string, Explanation> = {
     what: 'The type is right, but the value is not accepted.',
     tryThis: 'Check the value that goes into the function on this line.',
   },
+  MemoryError: {
+    what: 'The program needs more memory than there is.',
+    tryThis: 'Make a smaller list or text. Look for a loop that adds to a list and never ends.',
+  },
   ZeroDivisionError: {
     what: 'The code divides by zero.',
     tryThis: 'Check the value on the right side of the division.',
@@ -175,6 +179,22 @@ const BY_MESSAGE: { type: string; pattern: RegExp; explain: Explanation }[] = [
     explain: {
       what: 'This name is a module, but the program never imported it.',
       tryThis: 'Add the import at the top of the program, for example import math.',
+    },
+  },
+  {
+    type: 'Timeout',
+    pattern: /Python itself stopped/,
+    explain: {
+      what: 'This program stopped Python itself, so Python started again.',
+      tryThis: 'Look for a list inside a list inside a list without end, very many calls inside calls, or os._exit. Then press Run again.',
+    },
+  },
+  {
+    type: 'Timeout',
+    pattern: /package could not be loaded/,
+    explain: {
+      what: 'A package that this program needs could not be loaded.',
+      tryThis: 'Check your internet connection, then press Run again.',
     },
   },
   {

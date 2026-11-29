@@ -158,6 +158,8 @@ export function renderLocal(step: LocalStep, ctx: StepContext): StepView {
         return;
       }
       say('bad', 'Not yet.', own[failed].note ?? step.checks[failed].hint);
+    } catch {
+      say('bad', 'Python could not start.', 'Check your connection, then try again.');
     } finally {
       checkButton.disabled = false;
     }

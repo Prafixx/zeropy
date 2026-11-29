@@ -1902,8 +1902,29 @@ def _truthy(expr, env):
         return False
 
 
+_pristine = None
+
+
+def _restore_python():
+    """A program can change Python itself: `import builtins; builtins.print = 5`,
+    or an empty sys.path. The next program must start with a clean Python."""
+    global _pristine
+    if _pristine is None:
+        _pristine = (dict(vars(builtins)), list(sys.path), dict(sys.modules), sys.getrecursionlimit())
+        return
+    names, path, modules, limit = _pristine
+    vars(builtins).update(names)
+    for name in [n for n in vars(builtins) if n not in names]:
+        del vars(builtins)[name]
+    sys.path[:] = path
+    for name, module in modules.items():
+        sys.modules.setdefault(name, module)
+    sys.setrecursionlimit(limit)
+
+
 def run(request_json):
     global _gui_last
+    _restore_python()
     # The window of the run before is gone now, with its folder.
     if _gui_last is not None and _gui_last.home:
         os.chdir("/")

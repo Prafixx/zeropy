@@ -17,6 +17,9 @@ export interface ItemView {
 
 type OnDone = (firstTry: boolean) => void;
 
+/** Python could not start (for example: no connection). The learner can try again, and it is not their mistake. */
+const noPython = (): HTMLElement => panel('bad', 'Python could not start.', 'Check your connection, then try again.');
+
 function normalize(text: string): string {
   return text
     .replace(/\r/g, '')
@@ -105,7 +108,17 @@ function renderPredict(item: PredictItem, onDone: OnDone): ItemView {
     answered = true;
     check.disabled = true;
     input.readOnly = true;
-    const result = await runPython({ code: item.code, cases: [{ files: item.files, web: item.web }] });
+    let result;
+    try {
+      result = await runPython({ code: item.code, cases: [{ files: item.files, web: item.web }] });
+    } catch {
+      if (disposed) return;
+      answered = false;
+      check.disabled = false;
+      input.readOnly = false;
+      feedback.replaceChildren(noPython());
+      return;
+    }
     if (disposed) return;
     const actual = normalize(result.error ? result.error.traceback : result.stdout);
     const guess = normalize(input.value);
@@ -334,7 +347,7 @@ function renderDiagnose(item: DiagnoseItem, onDone: OnDone): ItemView {
       typeButtons.set(name, el);
       typeRow.append(el);
     }
-  });
+  }).catch(() => status.replaceWith(noPython()));
 
   const el = h(
     'div',
@@ -592,6 +605,8 @@ function renderOrder(item: OrderItem, onDone: OnDone): ItemView {
       }
       shake(list);
       if (wrongTries >= 2) giveUp.hidden = false;
+    } catch {
+      feedback.replaceChildren(noPython());
     } finally {
       busy = false;
       check.disabled = false;
@@ -768,7 +783,7 @@ function renderTrace(item: TraceItem, onDone: OnDone): ItemView {
     if (disposed) return;
     status.remove();
     build(traceRows(result.steps, result.stdout, item.names));
-  });
+  }).catch(() => status.replaceWith(noPython()));
 
   const el = h(
     'div',
@@ -986,6 +1001,8 @@ function renderBlanks(item: BlanksItem, onDone: OnDone): ItemView {
       }
       shake(code);
       if (wrongTries >= 2) giveUp.hidden = false;
+    } catch {
+      feedback.replaceChildren(noPython());
     } finally {
       busy = false;
       check.disabled = false;

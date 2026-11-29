@@ -126,6 +126,8 @@ function wrapLongCode(el: HTMLElement): HTMLElement {
     const text = code.textContent ?? '';
     if (!code.closest('td') && text.length <= 24) return;
     code.classList.add('is-long');
+    // Two spaces stay two spaces: in code they count.
+    if (text.includes('  ')) code.classList.add('has-spaces');
     if (!text.includes(' ')) {
       // No spaces, like Path("a.txt").write_text("x"): it may break after a dot.
       const parts = text.split(/(?<=\.)/);

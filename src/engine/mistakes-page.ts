@@ -7,7 +7,7 @@ import type { StepContext } from './steps/context';
 import { renderPractice } from './steps/simple';
 import { mistakes } from './store';
 import type { Item } from './types';
-import { button, emptyState, h, icon, shuffle } from './ui';
+import { backButton, button, emptyState, h, icon, shuffle } from './ui';
 
 export function mountMistakes(root: HTMLElement): () => void {
   let dispose: (() => void) | undefined;
@@ -16,13 +16,16 @@ export function mountMistakes(root: HTMLElement): () => void {
   const note = h('div', { class: 'dock-note', 'aria-live': 'polite' });
   const primary = button('Continue', { kind: 'primary', icon: 'right', onClick: () => primaryAction() });
   primary.hidden = true;
+  // Out of a practice before its end: the menu is on this page already.
+  const back = backButton('My mistakes', () => overview());
+  back.hidden = true;
 
   root.replaceChildren(
     h(
       'div',
       { class: 'player' },
       h('main', { class: 'player-main is-page', tabindex: '0' }, body),
-      h('footer', { class: 'dock' }, note, primary),
+      h('footer', { class: 'dock' }, back, note, primary),
     ),
   );
 
@@ -60,6 +63,7 @@ export function mountMistakes(root: HTMLElement): () => void {
     dispose?.();
     dispose = undefined;
     primary.hidden = true;
+    back.hidden = true;
     note.textContent = '';
     const { questions, exercises } = collect();
     if (questions.length === 0 && exercises.length === 0) {
@@ -127,6 +131,7 @@ export function mountMistakes(root: HTMLElement): () => void {
       grade: () => undefined,
     };
     primary.hidden = false;
+    back.hidden = false;
     const view = renderPractice(ctx, shuffle(questions).slice(0, 10));
     dispose = view.dispose;
     body.replaceChildren(view.el);

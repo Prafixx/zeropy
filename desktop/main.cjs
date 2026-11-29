@@ -254,7 +254,7 @@ function keys(win) {
     if (ctrl && (input.key === '=' || input.key === '+')) ownZoom = Math.min(ownZoom + 1, 6);
     else if (ctrl && input.key === '-') ownZoom = Math.max(ownZoom - 1, -4);
     else if (ctrl && input.key === '0') ownZoom = 0;
-    else if (input.key === 'F11') win.setFullScreen(!win.isFullScreen());
+    // F11 is in the page (titlebar.ts): in a debugger step it means "Step into".
     else if (!app.isPackaged && ctrl && input.key.toLowerCase() === 'r') wc.reload();
     else if (!app.isPackaged && (input.key === 'F12' || (ctrl && input.shift && input.key.toLowerCase() === 'i'))) wc.toggleDevTools();
     else done = false;

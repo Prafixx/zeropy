@@ -455,6 +455,7 @@ export function renderDemo(step: DemoStep, ctx: StepContext, options: DemoOption
   updateNote();
   return {
     el,
+    getCode: () => bench.getCode(),
     setCode: (code) => bench.setCode(code),
     entered: () => void setup(),
     dispose() {

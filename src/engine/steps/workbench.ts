@@ -75,15 +75,18 @@ export interface WorkbenchOptions {
 
 /** Names that would hide a module of Python's own library. */
 const OWN_MODULES = new Set(
-  'math random json os sys time datetime string re csv collections itertools functools pathlib statistics turtle tkinter typing copy calendar decimal fractions secrets sqlite3 logging unittest pytest abc enum dataclasses heapq bisect operator textwrap shutil glob array struct hashlib base64 urllib http socket threading queue io pprint timeit inspect types warnings'.split(' '),
+  'math random json os sys time datetime string re csv collections itertools functools pathlib statistics turtle tkinter typing copy calendar decimal fractions secrets sqlite3 logging unittest pytest abc enum dataclasses heapq bisect operator textwrap shutil glob array struct hashlib base64 urllib http socket threading queue io pprint timeit inspect types warnings ast builtins bisect codecs contextlib difflib errno fnmatch gc gettext html importlib ipaddress keyword linecache locale mimetypes numbers pickle platform posixpath reprlib select signal stat tempfile token tokenize traceback unicodedata uuid weakref xml zipfile zlib numpy flask requests matplotlib gpiozero pandas sklearn js pyodide'.split(' '),
 );
+/** Words of Python itself: `import class` is a syntax error. */
+const KEYWORDS = new Set('False None True and as assert async await break class continue def del elif else except finally for from global if import in is lambda nonlocal not or pass raise return try while with yield'.split(' '));
 const MAX_FILES = 6;
 
 /** Why a new file name cannot be used, or null when it is fine. */
 export function badFileName(name: string, taken: string[]): string | null {
   if (!/^[A-Za-z_][A-Za-z0-9_]*\.py$/.test(name)) return 'Use letters, digits and _ only, and start with a letter: for example helpers.py.';
   if (name === MAIN || taken.includes(name)) return `There is already a file ${name}.`;
-  if (OWN_MODULES.has(name.slice(0, -3))) return `${name} would hide Python's own ${name.slice(0, -3)} module. Choose another name.`;
+  if (KEYWORDS.has(name.slice(0, -3))) return `${name.slice(0, -3)} is a word of Python, so it cannot be imported. Choose another name.`;
+  if (OWN_MODULES.has(name.slice(0, -3))) return `${name} would hide the module ${name.slice(0, -3)}. Choose another name.`;
   return null;
 }
 

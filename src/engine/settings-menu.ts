@@ -88,6 +88,8 @@ export function settingsButton(options: { side?: boolean } = {}): HTMLElement {
       group('Motion', 'motion', MOTION, settings.motion, (motion) => {
         setSettings({ motion });
         render();
+        // The panel is new: keep the keyboard on the chosen button.
+        menu.querySelector<HTMLInputElement>('input[name="motion"]:checked')?.focus();
       }),
       group('Colors', 'theme', THEME, settings.theme, (theme) => setSettings({ theme })),
     );

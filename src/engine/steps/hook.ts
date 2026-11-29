@@ -1,6 +1,6 @@
 // Hook: the concept as a visual metaphor. One beat per click (segmenting),
 // each beat tied to one line of code.
-import { gsap } from '@/kit/motion';
+import { gsap, isReduced } from '@/kit/motion';
 import { valueColor } from '@/kit/palette';
 import { createStage } from '@/kit/stage';
 import type { SceneInstance, Stage } from '@/kit/stage';
@@ -50,7 +50,7 @@ export function renderHook(step: HookStep, ctx: StepContext): StepView {
     code.setActive(beat.line ?? null);
     counter.textContent = `${index + 1} / ${step.beats.length}`;
     caption.replaceChildren(mdInline(beat.caption));
-    gsap.fromTo(caption, { y: 8, opacity: 0 }, { y: 0, opacity: 1, duration: 0.3, ease: 'power3.out' });
+    if (!isReduced()) gsap.fromTo(caption, { y: 8, opacity: 0 }, { y: 0, opacity: 1, duration: 0.3, ease: 'power3.out' });
     timeline?.progress(1);
     timeline = scene?.beats[beat.beat]?.() ?? null;
     if (last) ctx.done();
@@ -59,10 +59,12 @@ export function renderHook(step: HookStep, ctx: StepContext): StepView {
 
   async function setup(): Promise<void> {
     try {
+      // Left while it loads: go on to the end, where the stage is freed.
       stage = await createStage(frame);
-      const factory = await loadScene(ctx.lesson.id);
-      if (disposed) return;
-      scene = await factory(stage);
+      if (!disposed) {
+        const factory = await loadScene(ctx.lesson.id);
+        if (!disposed) scene = await factory(stage);
+      }
     } catch (error) {
       console.error('[hook] scene failed', error);
     }

@@ -380,7 +380,12 @@ export function mountPractice(root: HTMLElement, which?: string, rest: string[] 
   function summary(first: number, total: number): void {
     primary.querySelector('.btn-label')!.textContent = 'Another set';
     primary.disabled = false;
-    primaryAction = () => run(nextSet());
+    primaryAction = () => {
+      // No weak spot is left, for example: back to where the set came from.
+      const tasks = nextSet();
+      if (tasks.length) run(tasks);
+      else window.location.hash = weak ? '#/review' : topic ? '#/knowledge' : '#/practice';
+    };
     note.textContent = '';
     show(
       h(

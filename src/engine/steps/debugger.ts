@@ -284,7 +284,7 @@ export function renderDebugger(step: DebuggerStep, ctx: StepContext): StepView {
     result = r;
     pauses = pausesOf(r.steps);
     show();
-  });
+  }).catch(() => (status.textContent = 'Python could not start. Check your connection, then open this step again.'));
 
   ctx.dock.primary('Continue', false);
   ctx.dock.note('Use the debugger to answer the tasks.');

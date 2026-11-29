@@ -1,7 +1,6 @@
 // Spaced review outside a lesson: all due cards, mixed across lessons.
 import { place } from '@/kit/motion';
-import { allCards } from './registry';
-import { describeWait, dueCards, nextDue, seenCardCount } from './store';
+import { describeWait, dueCards, knownCards, nextDue, seenCardCount } from './store';
 import { button, emptyState, h, icon, shuffle } from './ui';
 import type { StepContext } from './steps/context';
 import { renderCards } from './steps/simple';
@@ -71,7 +70,7 @@ export function mountReview(root: HTMLElement): () => void {
   }
 
   function start(practiceAll: boolean): void {
-    const cards = practiceAll ? shuffle(allCards()).slice(0, 6) : shuffle(dueCards()).slice(0, 12);
+    const cards = practiceAll ? shuffle(knownCards()).slice(0, 6) : shuffle(dueCards()).slice(0, 12);
     primary.hidden = false;
     const ctx: StepContext = {
       lesson: undefined as never,
@@ -106,8 +105,8 @@ export function mountReview(root: HTMLElement): () => void {
         emptyState(
           'loop',
           'Nothing is due now',
-          seenCardCount() === 0 ? 'Finish a lesson first. Its questions will come back here, just before you would forget them.' : `Your next review is ${describeWait(due ?? 0)}.`,
-          allCards().length > 0 ? button('Practice anyway', { kind: 'plain', onClick: () => start(true) }) : null,
+          seenCardCount() === 0 ? 'Finish a lesson first. Its questions will come back here, just before you would forget them.' : due ? `Your next review is ${describeWait(due)}.` : 'Come back after your next lesson.',
+          knownCards().length > 0 ? button('Practice anyway', { kind: 'plain', onClick: () => start(true) }) : null,
         ),
         weakCard(),
       ),

@@ -1,5 +1,5 @@
 // Main-thread client for the Python worker. Lazy start, timeout, restart.
-import type { GuiEvent, GuiResult, RunRequest, RunResult, ShellRequest, ShellResult, WebRequest, WebResult } from '@/engine/types';
+import type { GuiEvent, GuiResult, PyError, RunRequest, RunResult, ShellRequest, ShellResult, WebRequest, WebResult } from '@/engine/types';
 import harnessCode from './harness.py?raw';
 import shellCode from './shell.py?raw';
 import gpioCode from './gpio.py?raw';
@@ -13,7 +13,10 @@ const harness = `${harnessCode}\n${shellCode}\n${gpioCode}\n${plotCode}\n${serve
 
 export type PyStatus = 'idle' | 'loading' | 'ready' | 'failed';
 
+/** How long a program may run. */
 const TIMEOUT_MS = 6000;
+/** How long a package (numpy, Flask) may take to load. It is not run time. */
+const LOAD_MS = 90_000;
 
 let worker: Worker | null = null;
 let ready: Promise<void> | null = null;
@@ -41,27 +44,29 @@ export function onPyStatus(fn: (s: PyStatus) => void): () => void {
 export function warmPython(): Promise<void> {
   if (ready) return ready;
   setStatus('loading');
-  worker = new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' });
-  const w = worker;
+  worker?.terminate();
+  const w = new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' });
+  worker = w;
   ready = new Promise<void>((resolve, reject) => {
+    const fail = (message: string): void => {
+      if (worker !== w || status === 'ready') return;
+      setStatus('failed');
+      // The next call tries again, with a new worker.
+      ready = null;
+      reject(new Error(message));
+    };
     const onMessage = (event: MessageEvent) => {
       if (event.data.type === 'ready') {
         w.removeEventListener('message', onMessage);
-        setStatus('ready');
+        if (worker === w) setStatus('ready');
         resolve();
       } else if (event.data.type === 'failed') {
         w.removeEventListener('message', onMessage);
-        setStatus('failed');
-        ready = null;
-        reject(new Error(event.data.message));
+        fail(event.data.message);
       }
     };
     w.addEventListener('message', onMessage);
-    w.addEventListener('error', (event) => {
-      setStatus('failed');
-      ready = null;
-      reject(new Error(event.message));
-    });
+    w.addEventListener('error', (event) => fail(event.message));
   });
   const indexURL = new URL('pyodide/', document.baseURI).href;
   w.postMessage({ type: 'init', indexURL, harness });
@@ -76,151 +81,111 @@ function restart(): void {
   void warmPython().catch(() => undefined);
 }
 
-const TIMEOUT_RESULT: RunResult = {
-  stdout: '',
-  error: {
+/** Why a call came back without a result of its own. */
+type Stop = 'timeout' | 'crash' | 'package';
+
+const STOPPED: Record<Stop, PyError> = {
+  timeout: {
     type: 'Timeout',
     message: 'The program ran for more than 6 seconds.',
     line: null,
     traceback: 'Timeout: the program ran for more than 6 seconds and was stopped.',
   },
-  vars: [],
-  steps: [],
-  checks: [],
+  // Some programs stop Python itself (a very deep list, os._exit). The
+  // worker is then of no use any more: the next run gets a new one.
+  crash: {
+    type: 'Timeout',
+    message: 'Python itself stopped.',
+    line: null,
+    traceback: 'Python itself stopped, and had to start again. Your code is still here.',
+  },
+  package: {
+    type: 'Timeout',
+    message: 'A package could not be loaded.',
+    line: null,
+    traceback: 'A package that this program imports could not be loaded.',
+  },
 };
 
-/** One command in the pretend Linux terminal. Queued like a run. */
-export function runShell(request: ShellRequest): Promise<ShellResult> {
-  const next = queue.then(
-    () => shellNow(request),
-    () => shellNow(request),
-  );
-  queue = next.catch(() => undefined);
-  return next;
-}
-
-async function shellNow(request: ShellRequest): Promise<ShellResult> {
+/** One call to the worker. It never rejects once Python has started. */
+async function call<T>(fn: string, request: unknown, stopped: (why: Stop) => T): Promise<T> {
   await warmPython();
   const w = worker!;
   const id = nextId++;
-  return new Promise<ShellResult>((resolve, reject) => {
-    const timer = window.setTimeout(() => {
-      w.removeEventListener('message', onMessage);
-      restart();
-      resolve({
-        out: 'The command ran for more than 6 seconds and was stopped.\n',
-        code: 124,
-        state: request.state,
-        prompt: '',
-        clear: false,
-        editor: null,
-        checks: (request.checks ?? []).map(() => false),
-      });
-    }, TIMEOUT_MS);
-    const onMessage = (msg: MessageEvent) => {
-      if (msg.data.id !== id) return;
+  return new Promise<T>((resolve) => {
+    let timer = 0;
+    const end = (value: T): void => {
       window.clearTimeout(timer);
       w.removeEventListener('message', onMessage);
-      if (msg.data.type === 'result') resolve(JSON.parse(msg.data.result) as ShellResult);
-      else reject(new Error(msg.data.message));
+      w.removeEventListener('error', onError);
+      resolve(value);
     };
-    w.addEventListener('message', onMessage);
-    w.postMessage({ type: 'run', id, fn: 'shell', request: JSON.stringify(request) });
-  });
-}
-
-/** A request from the page's browser to the Flask app of the last run. Queued like a run. */
-export function webRequest(request: WebRequest): Promise<WebResult> {
-  const next = queue.then(
-    () => webNow(request),
-    () => webNow(request),
-  );
-  queue = next.catch(() => undefined);
-  return next;
-}
-
-async function webNow(request: WebRequest): Promise<WebResult> {
-  await warmPython();
-  const w = worker!;
-  const id = nextId++;
-  return new Promise<WebResult>((resolve, reject) => {
-    const timer = window.setTimeout(() => {
-      w.removeEventListener('message', onMessage);
-      restart();
-      resolve({ status: 0, stdout: '', log: '', error: TIMEOUT_RESULT.error });
-    }, TIMEOUT_MS);
-    const onMessage = (msg: MessageEvent) => {
-      if (msg.data.id !== id) return;
+    const broken = (why: Stop): void => {
+      end(stopped(why));
+      if (worker === w) restart();
+    };
+    const limit = (ms: number, why: Stop): void => {
       window.clearTimeout(timer);
-      w.removeEventListener('message', onMessage);
-      if (msg.data.type === 'result') resolve(JSON.parse(msg.data.result) as WebResult);
-      else reject(new Error(msg.data.message));
+      timer = window.setTimeout(() => broken(why), ms);
     };
-    w.addEventListener('message', onMessage);
-    w.postMessage({ type: 'run', id, fn: 'web_request', request: JSON.stringify(request) });
-  });
-}
-
-/** A click or a key in the window of the last run. Queued like a run. */
-export function guiEvent(event: GuiEvent): Promise<GuiResult> {
-  const next = queue.then(
-    () => eventNow(event),
-    () => eventNow(event),
-  );
-  queue = next.catch(() => undefined);
-  return next;
-}
-
-async function eventNow(event: GuiEvent): Promise<GuiResult> {
-  await warmPython();
-  const w = worker!;
-  const id = nextId++;
-  return new Promise<GuiResult>((resolve, reject) => {
-    const timer = window.setTimeout(() => {
-      w.removeEventListener('message', onMessage);
-      restart();
-      resolve({ gui: null, stdout: '', error: TIMEOUT_RESULT.error });
-    }, TIMEOUT_MS);
-    const onMessage = (msg: MessageEvent) => {
-      if (msg.data.id !== id) return;
-      window.clearTimeout(timer);
-      w.removeEventListener('message', onMessage);
-      if (msg.data.type === 'result') resolve(JSON.parse(msg.data.result) as GuiResult);
-      else reject(new Error(msg.data.message));
-    };
-    w.addEventListener('message', onMessage);
-    w.postMessage({ type: 'run', id, fn: 'gui_event', request: JSON.stringify(event) });
-  });
-}
-
-async function runNow(request: RunRequest): Promise<RunResult> {
-  await warmPython();
-  const w = worker!;
-  const id = nextId++;
-  return new Promise<RunResult>((resolve, reject) => {
-    const timer = window.setTimeout(() => {
-      w.removeEventListener('message', onMessage);
-      restart();
-      resolve({ ...TIMEOUT_RESULT, checks: (request.checks ?? []).map(() => ({ pass: false, case: null, note: null })) });
-    }, TIMEOUT_MS);
-    const onMessage = (event: MessageEvent) => {
+    const onError = (): void => broken('crash');
+    const onMessage = (event: MessageEvent): void => {
       if (event.data.id !== id) return;
-      window.clearTimeout(timer);
-      w.removeEventListener('message', onMessage);
-      if (event.data.type === 'result') resolve(JSON.parse(event.data.result) as RunResult);
-      else reject(new Error(event.data.message));
+      // Loading a package is not the program's time.
+      if (event.data.type === 'loading') limit(LOAD_MS, 'package');
+      else if (event.data.type === 'started') limit(TIMEOUT_MS, 'timeout');
+      else if (event.data.type === 'package') end(stopped('package'));
+      else if (event.data.type === 'result') end(JSON.parse(event.data.result) as T);
+      else broken('crash');
     };
     w.addEventListener('message', onMessage);
-    w.postMessage({ type: 'run', id, request: JSON.stringify(request) });
+    w.addEventListener('error', onError);
+    limit(TIMEOUT_MS, 'timeout');
+    w.postMessage({ type: 'run', id, fn, request: JSON.stringify(request) });
   });
 }
 
-/** Runs learner code. Calls are queued so results never mix. */
-export function runPython(request: RunRequest): Promise<RunResult> {
-  const next = queue.then(
-    () => runNow(request),
-    () => runNow(request),
-  );
+/** Calls are queued, so results never mix. */
+function queued<T>(task: () => Promise<T>): Promise<T> {
+  const next = queue.then(task, task);
   queue = next.catch(() => undefined);
   return next;
+}
+
+/** Runs learner code. */
+export function runPython(request: RunRequest): Promise<RunResult> {
+  return queued(() =>
+    call<RunResult>('run', request, (why) => ({
+      stdout: '',
+      error: STOPPED[why],
+      vars: [],
+      steps: [],
+      checks: (request.checks ?? []).map(() => ({ pass: false, case: null, note: null })),
+    })),
+  );
+}
+
+/** One command in the pretend Linux terminal. */
+export function runShell(request: ShellRequest): Promise<ShellResult> {
+  return queued(() =>
+    call<ShellResult>('shell', request, (why) => ({
+      out: why === 'timeout' ? 'The command ran for more than 6 seconds and was stopped.\n' : 'The command stopped the terminal. It started again.\n',
+      code: 124,
+      state: request.state,
+      prompt: '',
+      clear: false,
+      editor: null,
+      checks: (request.checks ?? []).map(() => false),
+    })),
+  );
+}
+
+/** A request from the page's browser to the Flask app of the last run. */
+export function webRequest(request: WebRequest): Promise<WebResult> {
+  return queued(() => call<WebResult>('web_request', request, (why) => ({ status: 0, stdout: '', log: '', error: STOPPED[why] })));
+}
+
+/** A click or a key in the window of the last run. */
+export function guiEvent(event: GuiEvent): Promise<GuiResult> {
+  return queued(() => call<GuiResult>('gui_event', event, (why) => ({ gui: null, stdout: '', error: STOPPED[why] })));
 }

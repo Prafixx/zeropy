@@ -210,6 +210,9 @@ code.is-long {
   -webkit-box-decoration-break: clone;
   box-decoration-break: clone;
 }
+code.is-long.has-spaces {
+  white-space: pre-wrap;
+}
 code.is-long .nowrap {
   white-space: nowrap;
 }
@@ -221,7 +224,8 @@ code {
   background: var(--paper-3);
   border-radius: 4px;
   padding: 1px 4px;
-  white-space: nowrap;
+  /* Two spaces stay two spaces: in code they count. */
+  white-space: pre;
 }
 
 /* ---------- Code blocks (ink slab) ---------- */
@@ -416,7 +420,7 @@ code {
   border-radius: var(--r-m);
   background: var(--paper-2);
   box-shadow: var(--shadow-s);
-  max-width: 560px;
+  max-width: min(560px, 100%);
   color: var(--ink-2);
 }
 .sheet-search {

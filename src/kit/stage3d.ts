@@ -102,7 +102,12 @@ export class Stage3D {
     });
   }
 
+  private freed = false;
+
   dispose(): void {
+    // A screen that is left while its scene loads is freed from two places.
+    if (this.freed) return;
+    this.freed = true;
     gsap.ticker.remove(this.tick);
     gsap.killTweensOf(this.view);
     this.resizer.disconnect();

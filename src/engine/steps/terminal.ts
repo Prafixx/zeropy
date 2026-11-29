@@ -164,10 +164,11 @@ export function createTerminal(initial: ShellState, checks: string[], onResult: 
     }
     busy = true;
     line.classList.add('is-busy');
-    const result = await runShell({ state, line: text, checks });
+    const result = await runShell({ state, line: text, checks }).catch(() => null);
     busy = false;
     line.classList.remove('is-busy');
     if (disposed) return;
+    if (!result) return print('Python could not start. Check your connection, then try again.', 'is-error');
     if (result.clear) screen.replaceChildren();
     print(result.out, result.code === 0 ? '' : 'is-error');
     apply(result);
@@ -192,9 +193,10 @@ export function createTerminal(initial: ShellState, checks: string[], onResult: 
     line.hidden = false;
     if (keep) {
       busy = true;
-      const result = await runShell({ state, write: { path: editorPath, text: editorText.value, root: editorRoot }, checks });
+      const result = await runShell({ state, write: { path: editorPath, text: editorText.value, root: editorRoot }, checks }).catch(() => null);
       busy = false;
       if (disposed) return;
+      if (!result) return print('Python could not start. Check your connection, then try again.', 'is-error');
       // A file of the system (in /etc) can be saved only by nano started with sudo.
       if (result.code !== 0) print(result.out, 'is-error');
       else print(`[ Wrote ${editorText.value.split('\n').length} lines to ${editorName.textContent} ]`, 'is-note');
@@ -236,6 +238,8 @@ export function createTerminal(initial: ShellState, checks: string[], onResult: 
       back = Math.max(0, Math.min(typed.length, back + (event.key === 'ArrowUp' ? 1 : -1)));
       input.value = back === 0 ? '' : typed[typed.length - back];
     } else if (event.key === 'Tab') {
+      // With nothing typed (or with Shift), Tab leaves the terminal as usual.
+      if (event.shiftKey || !input.value) return;
       event.preventDefault();
       complete();
     } else if (event.key === 'l' && event.ctrlKey) {
@@ -318,7 +322,7 @@ export function renderTerminal(step: TerminalStep, ctx: StepContext): StepView {
       solved = true;
       ctx.grade(!helped && hintsShown === 0);
       // Needed the commands shown: it goes on the "My mistakes" list.
-      noteAnswer(ctx.lesson.id, `step:${step.id}`, helped);
+      noteAnswer(ctx.lesson.id, `${step.isExtra ? 'extra' : 'step'}:${step.id}`, helped);
       ctx.done();
       feedback.replaceChildren(panel('good', 'Everything is done.', step.after ? md(step.after, 'prose prose-small') : null));
       hintButton.hidden = true;
