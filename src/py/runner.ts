@@ -15,6 +15,8 @@ export type PyStatus = 'idle' | 'loading' | 'ready' | 'failed';
 
 /** How long a program may run. */
 const TIMEOUT_MS = 6000;
+/** Above this, Python starts again after the run, to give the memory back. */
+const BIG_MEMORY = 400 * 1024 ** 2;
 /** How long a package (numpy, Flask) may take to load. It is not run time. */
 const LOAD_MS = 90_000;
 
@@ -135,7 +137,13 @@ async function call<T>(fn: string, request: unknown, stopped: (why: Stop) => T):
       if (event.data.type === 'loading') limit(LOAD_MS, 'package');
       else if (event.data.type === 'started') limit(TIMEOUT_MS, 'timeout');
       else if (event.data.type === 'package') end(stopped('package'));
-      else if (event.data.type === 'result') end(JSON.parse(event.data.result) as T);
+      else if (event.data.type === 'result') {
+        const result = JSON.parse(event.data.result) as T;
+        end(result);
+        // Not while a window or a server of the program is open: they live there.
+        const open = result as { gui?: unknown; server?: unknown };
+        if (fn === 'run' && event.data.memory > BIG_MEMORY && !open.gui && !open.server && worker === w) restart();
+      }
       else broken('crash');
     };
     w.addEventListener('message', onMessage);

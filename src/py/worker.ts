@@ -12,6 +12,23 @@ type Incoming =
   | { type: 'init'; indexURL: string; harness: string }
   | { type: 'run'; id: number; request: string; fn?: 'run' | 'gui_event' | 'shell' | 'web_request' };
 
+/**
+ * The most memory a program may use. Python itself would take up to 4 GB, so
+ * a loop that adds to a list for ever could stop a small computer. Python gets
+ * a "no" from here, and says MemoryError.
+ */
+const MEMORY_LIMIT = 1024 ** 3;
+/** The size of Python's memory. It grows, and never gets smaller. */
+let memory = 0;
+const grow = WebAssembly.Memory.prototype.grow;
+WebAssembly.Memory.prototype.grow = function limited(pages: number): number {
+  const size = this.buffer.byteLength + pages * 65536;
+  if (size > MEMORY_LIMIT) throw new RangeError('The program needs too much memory.');
+  const before = grow.call(this, pages);
+  memory = Math.max(memory, size);
+  return before;
+};
+
 let pyodide: PyodideLike | null = null;
 let runFn: ((request: string) => string) | null = null;
 // A click in a window of the last run (pretend tkinter).
@@ -98,7 +115,7 @@ self.onmessage = async (event: MessageEvent<Incoming>) => {
       self.postMessage({ type: 'started', id: msg.id });
       const fn = msg.fn === 'gui_event' ? guiFn : msg.fn === 'shell' ? shellFn : msg.fn === 'web_request' ? webFn : runFn;
       const result = fn!(msg.request);
-      self.postMessage({ type: 'result', id: msg.id, result });
+      self.postMessage({ type: 'result', id: msg.id, result, memory });
     } catch (error) {
       self.postMessage({ type: 'crash', id: msg.id, message: String(error) });
     }
