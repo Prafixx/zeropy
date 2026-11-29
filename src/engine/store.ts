@@ -5,6 +5,7 @@ import type { KnowState, Level } from './knowledge';
 import { allCards, findRef } from './registry';
 import type { Card } from './registry';
 import { shuffle } from './ui';
+import { clearCopy } from './second-copy';
 
 const KEY = 'zeropy:v1';
 const MINUTE = 60_000;
@@ -216,6 +217,7 @@ export function deleteCode(lessonId: string, key: string): void {
 export function resetProgress(): void {
   data = empty();
   save();
+  clearCopy();
 }
 
 /**

@@ -8821,3 +8821,11 @@ code {
 :root[data-motion='reduced'] .side :is(.side-label, .side-heading, .brand-text, .brand-sub) {
   animation: none;
 }
+
+/* A page that could not be opened. */
+.notfound-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-3);
+  margin-top: var(--s-4);
+}

@@ -12,6 +12,15 @@ contextBridge.exposeInMainWorld('zeropyWindow', {
   onState: (listener) => ipcRenderer.on('window:state', (_event, state) => listener(state)),
 });
 
+contextBridge.exposeInMainWorld('zeropyBackup', {
+  /** A second copy of the progress, as a file (desktop/main.cjs). */
+  save: (text) => ipcRenderer.sendSync('backup:save', String(text)),
+  load: () => ipcRenderer.invoke('backup:load'),
+  clear: () => ipcRenderer.sendSync('backup:clear'),
+  /** A line for the log on this computer. */
+  log: (text) => ipcRenderer.send('log:error', String(text)),
+});
+
 contextBridge.exposeInMainWorld('zeropyUpdates', {
   /** Asks GitHub for a newer version. Resolves to { state, version?, size? }. */
   check: () => ipcRenderer.invoke('update:check'),

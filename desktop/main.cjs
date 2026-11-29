@@ -3,7 +3,7 @@
 // Progress lives in the browser storage of the app's own origin
 // (app://zeropy), saved in %APPDATA%\ZeroPy. It stays there across
 // restarts and updates, because the origin and the app id never change.
-const { app, BrowserWindow, ipcMain, Menu, nativeTheme, net, protocol, session, shell } = require('electron');
+const { app, BrowserWindow, dialog, ipcMain, Menu, nativeTheme, net, protocol, screen, session, shell } = require('electron');
 const fs = require('node:fs');
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
@@ -134,8 +134,13 @@ function classify(error) {
 // A short log of failed checks (in the folder of the app's data), to find a
 // problem later. Only the reason and GitHub's message: nothing personal.
 function logUpdate(line) {
+  log('updates.log', line);
+}
+
+/** The last 200 lines of a log stay. Logs never leave the computer. */
+function log(name, line) {
   try {
-    const file = path.join(app.getPath('userData'), 'logs', 'updates.log');
+    const file = path.join(app.getPath('userData'), 'logs', name);
     fs.mkdirSync(path.dirname(file), { recursive: true });
     const old = fs.existsSync(file) ? fs.readFileSync(file, 'utf8').split('\n').slice(-199) : [];
     fs.writeFileSync(file, [...old, `${new Date().toISOString()} ${line}`].join('\n'));
@@ -295,10 +300,131 @@ ipcMain.on('window:control', (event, what) => {
   else if (what === 'close') win.close();
 });
 
+// ---- A second copy of the progress -----------------------------------------
+// The progress lives in the browser storage of the page. If that storage is
+// ever damaged (a power cut, a full disk), Chromium starts with an empty one.
+// So the page also sends its progress here: one file, written as a whole, and
+// one copy for each of the last 7 days it was used.
+const backupDir = () => path.join(app.getPath('userData'), 'backup');
+const MAX_BACKUP = 50_000_000;
+
+function saveBackup(text) {
+  if (typeof text !== 'string' || text.length > MAX_BACKUP) return false;
+  try {
+    const dir = backupDir();
+    fs.mkdirSync(dir, { recursive: true });
+    const file = path.join(dir, 'progress.json');
+    const temp = `${file}.new`;
+    const fd = fs.openSync(temp, 'w');
+    fs.writeFileSync(fd, text);
+    fs.fsyncSync(fd);
+    fs.closeSync(fd);
+    fs.renameSync(temp, file);
+    const day = path.join(dir, `progress-${new Date().toISOString().slice(0, 10)}.json`);
+    if (!fs.existsSync(day)) {
+      fs.copyFileSync(file, day);
+      const days = fs.readdirSync(dir).filter((n) => /^progress-\d{4}-\d\d-\d\d\.json$/.test(n)).sort();
+      for (const old of days.slice(0, -7)) fs.unlinkSync(path.join(dir, old));
+    }
+    return true;
+  } catch (error) {
+    log('app.log', `backup: ${error && error.message}`);
+    return false;
+  }
+}
+
+/** The newest copy that can be read. */
+function loadBackup() {
+  try {
+    const dir = backupDir();
+    const names = fs.readdirSync(dir).filter((n) => /^progress-\d{4}-\d\d-\d\d\.json$/.test(n)).sort().reverse();
+    for (const name of ['progress.json', ...names]) {
+      try {
+        const text = fs.readFileSync(path.join(dir, name), 'utf8');
+        JSON.parse(text);
+        return text;
+      } catch {
+        // Not there, or not whole: the copy before it.
+      }
+    }
+  } catch {
+    // No copy yet.
+  }
+  return null;
+}
+// On the way out the page waits for the answer, so nothing is lost.
+ipcMain.on('backup:save', (event, text) => (event.returnValue = saveBackup(text)));
+ipcMain.handle('backup:load', () => loadBackup());
+// "Reset my progress" says that everything is deleted: the copies too.
+ipcMain.on('backup:clear', (event) => {
+  try {
+    fs.rmSync(backupDir(), { recursive: true, force: true });
+  } catch (error) {
+    log('app.log', `backup clear: ${error && error.message}`);
+  }
+  event.returnValue = true;
+});
+ipcMain.on('log:error', (_event, text) => log('app.log', `page: ${String(text).replace(/\s+/g, ' ').slice(0, 600)}`));
+
+// ---- The size and the place of the window ----------------------------------
+const windowFile = () => path.join(app.getPath('userData'), 'window.json');
+
+/** Where the window was, if that place is still on a screen. */
+function savedBounds() {
+  try {
+    const b = JSON.parse(fs.readFileSync(windowFile(), 'utf8'));
+    if (![b.x, b.y, b.width, b.height].every(Number.isInteger) || b.width < 820 || b.height < 600) return {};
+    // Enough of the title bar must be in view to move the window.
+    const seen = screen.getAllDisplays().some(({ workArea: a }) => b.x + b.width - 200 > a.x && b.x + 200 < a.x + a.width && b.y >= a.y - 8 && b.y + 60 < a.y + a.height);
+    return seen ? b : {};
+  } catch {
+    return {};
+  }
+}
+
+function rememberBounds(win) {
+  let timer = null;
+  const save = () => {
+    clearTimeout(timer);
+    if (win.isDestroyed() || win.isFullScreen() || win.isMinimized()) return;
+    try {
+      fs.writeFileSync(windowFile(), JSON.stringify(win.getNormalBounds()));
+    } catch {
+      // The next start then uses the standard size.
+    }
+  };
+  const later = () => {
+    clearTimeout(timer);
+    timer = setTimeout(save, 400);
+  };
+  win.on('resize', later);
+  win.on('move', later);
+  win.on('close', save);
+}
+
+/** A page that crashed is opened again; after three times in a minute, ZeroPy says so. */
+function recover(win) {
+  let crashes = [];
+  win.webContents.on('render-process-gone', (_event, details) => {
+    if (details.reason === 'clean-exit') return;
+    log('app.log', `page gone: ${details.reason} ${details.exitCode}`);
+    crashes = [...crashes.filter((t) => Date.now() - t < 60_000), Date.now()];
+    if (crashes.length <= 3) {
+      setTimeout(() => !win.isDestroyed() && win.webContents.reload(), 300);
+      return;
+    }
+    dialog.showErrorBox('ZeroPy stopped', 'ZeroPy could not go on. Your progress is saved. Please open ZeroPy again.');
+    app.quit();
+  });
+  win.webContents.on('unresponsive', () => log('app.log', 'page does not answer'));
+}
+process.on('uncaughtException', (error) => log('app.log', `main: ${String((error && error.stack) || error).replace(/\s+/g, ' ').slice(0, 600)}`));
+
 function createWindow() {
   const win = new BrowserWindow({
     width: 1280,
     height: 820,
+    ...savedBounds(),
     minWidth: 820,
     minHeight: 600,
     title: 'ZeroPy',
@@ -324,6 +450,8 @@ function createWindow() {
   }
   keys(win);
   fullScreen(win);
+  rememberBounds(win);
+  recover(win);
   win.once('ready-to-show', () => win.show());
   void win.loadURL(`${ORIGIN}/index.html`);
   return win;

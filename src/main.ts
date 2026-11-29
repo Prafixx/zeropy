@@ -21,6 +21,9 @@ import { mountPractice } from './engine/practice-page';
 import { mountKnowledge } from './engine/knowledge-page';
 import { mountTitleBar, updateTitleBar } from './engine/titlebar';
 import { createShell, type Place, type Shell } from './engine/shell';
+import { keepCopy, logError } from './engine/second-copy';
+import { onProgress } from './engine/store';
+import { h, panel } from './engine/ui';
 
 // The pixel of the boxes (--px-base in tokens.css), in whole screen
 // pixels: at a zoom of 1.42, 3 CSS pixels would be 4.26 screen pixels and
@@ -40,11 +43,33 @@ const root = document.getElementById('app')!;
 let unmount: (() => void) | null = null;
 let shell: Shell | null = null;
 
+/** A page that cannot be drawn must not leave an empty window. */
 function route(): void {
+  try {
+    open();
+  } catch (error) {
+    console.error(error);
+    logError(`route ${window.location.hash.split('/')[1] ?? ''}: ${String((error as Error)?.stack ?? error)}`);
+    unmount = null;
+    shell?.remove();
+    shell = null;
+    const home = h('a', { class: 'btn btn-primary', href: '#/' }, h('span', { class: 'btn-label' }, 'Back to Home'));
+    const again = h('button', { type: 'button', class: 'btn' }, h('span', { class: 'btn-label' }, 'Load again'));
+    again.addEventListener('click', () => window.location.reload());
+    root.replaceChildren(
+      h('main', { class: 'notfound' }, h('h1', { class: 'sr-only' }, 'This page could not be opened'), panel('bad', 'This page could not be opened.', h('p', null, 'Your progress is safe. Go back to Home, or load the page again.'), h('p', { class: 'notfound-actions' }, home, again))),
+    );
+  }
+}
+
+function open(): void {
   const parts = window.location.hash.replace(/^#\/?/, '').split('/').filter(Boolean);
   // The player updates the step number with replaceState, which fires no
   // hashchange. So every event here is a real navigation.
-  unmount?.();
+  // Never twice: a page that fails to close must not block the next ones.
+  const leave = unmount;
+  unmount = null;
+  leave?.();
   updateTitleBar();
   // A lesson or a practice session: the sky dims a little (--lesson-dim).
   document.documentElement.classList.toggle('in-lesson', parts[0] === 'lesson' || ((parts[0] === 'practice' || parts[0] === 'review') && parts.length > 1));
@@ -105,7 +130,10 @@ mountSky();
 mountHorizon();
 mountTitleBar();
 window.addEventListener('hashchange', route);
+window.addEventListener('error', (event) => logError(`error: ${String(event.error?.stack ?? event.message)}`));
+window.addEventListener('unhandledrejection', (event) => logError(`promise: ${String((event.reason as Error)?.stack ?? event.reason)}`));
 route();
+void keepCopy(onProgress);
 
 // In a browser, ask to keep the progress: without this, Safari may delete
 // the data of a site that was not opened for some days.
