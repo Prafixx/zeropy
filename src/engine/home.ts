@@ -247,11 +247,13 @@ export function mountHome(root: HTMLElement, view: 'start' | 'course' = 'start')
       ? h('div', { class: 'home' }, h('main', { class: 'home-main' }, courseMap()), footer)
       : h('div', { class: 'home' }, h('main', { class: 'home-main home-start' }, ...(anyProgress ? today() : welcome())));
 
+  // Home, with or without progress. The course page has its own footer.
+  if (view === 'start') page.append(h('footer', { class: 'made-foot' }, h('p', { class: 'made-by px-box' }, 'Made by Prafix')));
   // A first visit: the pixel scene at the foot of the page.
   const scene = view === 'start' && !anyProgress ? landscape() : null;
   if (scene) {
     page.classList.add('has-scene');
-    page.append(h('footer', { class: 'landing-foot' }, h('p', { class: 'landing-made px-box' }, 'Made by Prafix')), scene.el);
+    page.append(scene.el);
     document.addEventListener('keydown', menuKeys);
   }
   root.replaceChildren(page);

@@ -8027,8 +8027,10 @@ code {
      gaps  2u title-claim, 6u claim-menu, 3u between the buttons
    The foot has its own row; the group is in the middle of the rest of the
    page, so its middle is a little above the middle of the page. */
-.home.has-scene {
+.home:has(> .made-foot) {
   --u: clamp(3.25px, min(1.2vw, 1.02vh), 10px);
+}
+.home.has-scene {
   --scene-h: clamp(150px, 33%, 420px);
   position: relative;
   display: grid;
@@ -8038,7 +8040,7 @@ code {
 }
 /* Whole steps (the title grows by 4px): the pixels of the letters stay sharp. */
 @supports (width: round(down, 1px, 1px)) {
-  .home.has-scene {
+  .home:has(> .made-foot) {
     --u: round(down, clamp(3.25px, min(1.2vw, 1.02vh), 10px), 0.25px);
   }
 }
@@ -8189,15 +8191,31 @@ code {
 :root .landing-menu .btn:focus-visible {
   border-color: var(--info);
 }
-/* Who made it: a small box with room on every side. */
-.landing-foot {
+/* Who made it: a small box with room on every side. On the start screen it
+   has its own row; with progress (the Today page) it is in the room that the
+   page keeps at its end for the land, so it moves nothing. */
+.made-foot {
   position: relative;
   z-index: 1;
   display: flex;
   justify-content: center;
   padding: max(12px, calc(var(--u) * 2));
 }
-.landing-made {
+.home:not(.has-scene):has(> .made-foot) {
+  display: grid;
+  grid-template: minmax(100%, auto) / minmax(0, 1fr);
+  height: auto;
+  min-height: 100%;
+}
+.home:not(.has-scene):has(> .made-foot) > * {
+  grid-area: 1 / 1;
+  width: 100%;
+}
+.home:not(.has-scene) > .made-foot {
+  align-self: end;
+  pointer-events: none;
+}
+.made-by {
   --n: var(--px-s) !important;
   margin: 0;
   padding: 0.5em 0.9em 0.6em;
