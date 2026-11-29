@@ -2,7 +2,7 @@
 
 ZeroPy is a free Python course that runs as a Windows app. It takes you from
 your very first line of code to building and packaging your own small
-desktop app, in about 43 hours.
+desktop app, in about 45 hours.
 
 - **65 short lessons** in 8 modules, plus five paths: Linux, Raspberry Pi, Data and machine learning, the web, and how computers work. You write real Python on almost every screen.
 - **Instant feedback.** Your code runs inside the app and is checked at once.
@@ -23,8 +23,8 @@ desktop app, in about 43 hours.
 - **Mixed practice.** Exercises and questions from many lessons, in a
   mixed order, so you learn to choose the right tool yourself. The tasks
   you practiced longest ago come first.
-- **Practice more.** 107 extra exercises, at least two for each lesson that runs in
-  the app, in new situations, for when you want more practice of one
+- **Practice more.** 203 extra exercises, at least two for each lesson that is not
+  a project, in new situations, for when you want more practice of one
   skill before you go on.
 - **Challenges.** 24 bigger tasks, three at the end of each module, from a
   short description only: no starter code, and the checks stay hidden
@@ -84,7 +84,7 @@ desktop app, in about 43 hours.
 - **Playground.** Write any Python you like and watch it run, with no
   checks. Your code is saved.
 - **Cheat sheet.** Every key fact of the course on one searchable page.
-- **What next.** A path after the course, with free resources: computer
+- **After the course.** A path after the course, with free resources: computer
   science basics, AI, and Raspberry Pi.
 - **Light or dark.** Follows your Windows setting, or choose in the settings.
 - **Works offline.** Python and everything else are inside the app. No
@@ -128,9 +128,9 @@ Only do this if you downloaded the file from this repository's Releases page.
 - Progress, review cards and settings are saved automatically on your
   computer (in `%APPDATA%\ZeroPy`). They stay when you close the app and
   when you install a newer version.
-- To keep a copy, or to move to another computer: open the **settings**
-  (gear icon, top right) → **My progress** → **Save to a file**. Use
-  **Load a file** on the other computer. The file also holds your
+- To keep a copy, or to move to another computer: open **Settings**
+  (at the foot of the sidebar) → **My progress** → **Save a copy**. Use
+  **Load a copy** on the other computer. The file also holds your
   Playground code.
 
 ### Update or uninstall
