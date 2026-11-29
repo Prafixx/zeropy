@@ -11,7 +11,8 @@ const { pathToFileURL } = require('node:url');
 // Windows groups windows and shortcuts by this id. The installer gives the
 // shortcuts the appId of package.json; the app must use the same one, or
 // the taskbar shows a separate button with an old, cached icon.
-if (process.platform === 'win32') app.setAppUserModelId('io.github.prafixx.zeropy');
+const APP_ID = 'io.github.prafixx.zeropy';
+if (process.platform === 'win32') app.setAppUserModelId(APP_ID);
 // The window icon (taskbar and title bar), sharp at every size.
 const ICON = path.join(__dirname, 'icon.ico');
 
@@ -315,6 +316,12 @@ function createWindow() {
       preload: path.join(__dirname, 'preload.cjs'),
     },
   });
+  // What the taskbar pins: the program itself, with its name and icon. It
+  // works also when no shortcut with the app's ID is left on the PC.
+  if (process.platform === 'win32' && app.isPackaged) {
+    const exe = process.env.PORTABLE_EXECUTABLE_FILE || process.execPath;
+    win.setAppDetails({ appId: APP_ID, appIconPath: exe, appIconIndex: 0, relaunchCommand: `"${exe}"`, relaunchDisplayName: 'ZeroPy' });
+  }
   keys(win);
   fullScreen(win);
   win.once('ready-to-show', () => win.show());

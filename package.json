@@ -1,7 +1,7 @@
 {
   "name": "zeropy",
   "productName": "ZeroPy",
-  "version": "1.9.12",
+  "version": "1.9.13",
   "description": "Learn Python from zero: short lessons, real practice, instant feedback. Works offline.",
   "author": "Prafix",
   "license": "MIT",
@@ -91,6 +91,8 @@
       "perMachine": false,
       "deleteAppDataOnUninstall": false,
       "shortcutName": "ZeroPy",
+      "createDesktopShortcut": "always",
+      "include": "desktop/installer.nsh",
       "artifactName": "ZeroPy-Setup-${version}.exe"
     },
     "portable": {
