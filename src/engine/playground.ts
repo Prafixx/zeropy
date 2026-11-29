@@ -14,7 +14,7 @@ name = "Ada"
 apples = 3
 pears = 5
 fruit = apples + pears
-print(name, "has", fruit, "pieces of fruit.")
+print(name, "has", fruit, "fruits")
 `;
 
 const ID = 'playground';

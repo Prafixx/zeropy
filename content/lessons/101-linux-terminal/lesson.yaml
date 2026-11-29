@@ -198,7 +198,7 @@ steps:
       3. Go up two levels with `..`.
       4. End in `documents/work`.
 
-      Watch the line "you are here" in the picture.
+      Watch the word "here" in the picture.
     start:
       files:
         photos/2024/beach.jpg: ""

@@ -128,7 +128,7 @@ export function createTerminal(initial: ShellState, checks: string[], onResult: 
         { class: `term-node${isDir ? ' is-dir' : ''}${here ? ' is-here' : ''}${changed.has(p) ? ' is-new' : ''}` },
         isDir ? '▸ ' : '',
         `${name}${isDir && p !== HOME ? '/' : ''}${p in links ? ` → ${links[p]}` : ''}`,
-        here ? h('small', null, ' ← you are here') : null,
+        here ? h('small', null, ' ← here') : null,
       );
       const children = isDir ? kids(p) : [];
       return h('li', null, row, children.length ? h('ul', null, ...children.map(node)) : null);
