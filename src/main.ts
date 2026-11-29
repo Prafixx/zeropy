@@ -8,6 +8,7 @@ import '@fontsource-variable/jetbrains-mono';
 import './styles/tokens.css';
 import './styles/app.css';
 import './kit/settings'; // applies the saved theme and motion before the first paint
+import { mountAmbient } from './kit/ambient';
 import { mountSky } from './kit/sky';
 import { mountHorizon, setHorizon, type HorizonPlace } from './kit/horizon';
 import { mountHome } from './engine/home';
@@ -126,6 +127,7 @@ function open(): void {
   }
 }
 
+mountAmbient();
 mountSky();
 mountHorizon();
 mountTitleBar();

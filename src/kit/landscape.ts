@@ -7,6 +7,7 @@
 // small sailboat comes in from one side and sails out of the other, with
 // its reflection; a fish jumps and leaves a ring; a few birds fly across.
 // Lines of light come and go on the water. Reduced motion: all still.
+import { ambient } from './ambient';
 import { isReduced } from './motion';
 
 export const CELL = 4;
@@ -93,6 +94,7 @@ export function cross(thing: HTMLElement, seconds: number, toLeft: boolean): Pro
     duration: seconds * 1000,
     easing: 'linear',
   });
+  ambient(run);
   return run.finished.then(
     () => thing.classList.remove('is-on'),
     () => thing.classList.remove('is-on'),
