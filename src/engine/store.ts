@@ -139,6 +139,8 @@ export function reachStep(id: string, index: number): void {
 
 export function finishLesson(id: string): void {
   data.lessons[id] = { ...lessonState(id), done: true, doneAt: Date.now() };
+  // The exercises start fresh when the lesson is done again.
+  for (const key of Object.keys(data.code)) if (key.startsWith(`${id}:draft:`)) delete data.code[key];
   save();
 }
 

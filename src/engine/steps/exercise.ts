@@ -3,7 +3,7 @@
 import { place, shake } from '@/kit/motion';
 import { runPython, warmPython } from '@/py/runner';
 import { confirmDialog } from '../dialog';
-import { loadCode, noteAnswer, saveCode } from '../store';
+import { deleteCode, loadCode, mistakes, noteAnswer, saveCode } from '../store';
 import type { ExerciseStep } from '../types';
 import { button, codeBlock, h, icon, md, mdInline, panel } from '../ui';
 import type { StepContext, StepView } from './context';
@@ -21,7 +21,12 @@ const FADE_LABEL: Record<ExerciseStep['fade'], string> = {
 /** A challenge shows only how many checks pass, until this many failed runs. */
 const CHALLENGE_REVEAL = 3;
 
-export function renderExercise(step: ExerciseStep, ctx: StepContext): StepView {
+/**
+ * `keep`: the learner's code stays when they leave the step and come back
+ * (in a lesson). A practice starts fresh each time: there the point is to
+ * write it again.
+ */
+export function renderExercise(step: ExerciseStep, ctx: StepContext, options: { keep?: boolean } = {}): StepView {
   void warmPython().catch(() => undefined);
   let attempts = 0;
   let hintsShown = 0;
@@ -57,15 +62,25 @@ export function renderExercise(step: ExerciseStep, ctx: StepContext): StepView {
   // A project step starts with the learner's own code: the last version of
   // this step, or the code that passed the step before.
   const lessonId = ctx.lesson.id;
+  // Other exercises keep a draft: "draft:<step>", one more for each file, and
+  // a mark when it passed. A hard exercise that passed starts fresh: from
+  // "My mistakes" it must be written again, not only run again.
+  const keep = Boolean(options.keep) && !step.carry;
+  const draftKey = (name?: string): string => `draft:${step.id}${name ? `@${name}` : ''}`;
+  const passedKey = `draft:${step.id}:passed`;
+  const startCode = step.starter.trimEnd();
+  const hard = mistakes().some((m) => m.lessonId === lessonId && m.ref === `step:${step.id}`);
+  const again = keep && hard && loadCode(lessonId, passedKey) !== undefined;
+  const draft = (name?: string): string | undefined => (keep && !again ? loadCode(lessonId, draftKey(name)) : undefined);
   const own = step.carry
     ? (loadCode(lessonId, step.id) ?? (step.prev ? loadCode(lessonId, `${step.prev}:ok`) : undefined))
-    : undefined;
+    : draft();
   // The other files of a project (models.py ...), each in its own tab.
   const moduleNames = Object.keys(step.modules ?? {});
   const ownSources = moduleNames.map((name) => {
     const mine = step.carry
       ? (loadCode(lessonId, `${step.id}@${name}`) ?? (step.prev ? loadCode(lessonId, `${step.prev}:ok@${name}`) : undefined))
-      : undefined;
+      : draft(name);
     return { name, code: mine ?? step.modules?.[name].starter ?? '' };
   });
   const baseButton = button('Load a working version of the last step', {
@@ -88,7 +103,53 @@ export function renderExercise(step: ExerciseStep, ctx: StepContext): StepView {
   baseButton.hidden = !step.base;
   // A command-line program: case 1 runs with the words the learner types.
   const argv = cases.some((c) => c.argv) ? (cases[0].argv ?? []) : undefined;
-  const bench = createWorkbench({ code: own ?? step.starter, onRun, tall: step.carry, files: step.files, sources: ownSources, argv });
+  const bench = createWorkbench({ code: own ?? step.starter, onRun, onEdit: () => edited(), tall: step.carry, files: step.files, sources: ownSources, argv });
+
+  // Saved a moment after the last key, and at once when the step or the app is left.
+  let saveTimer = 0;
+  function edited(): void {
+    if (!keep && !step.carry) return;
+    window.clearTimeout(saveTimer);
+    saveTimer = window.setTimeout(saveNow, 400);
+    restartButton.hidden = !keep;
+  }
+  function saveNow(): void {
+    if (!saveTimer) return;
+    window.clearTimeout(saveTimer);
+    saveTimer = 0;
+    const code = bench.getCode();
+    const sources = bench.getSources();
+    const same = code.trimEnd() === startCode && moduleNames.every((name) => (sources[name] ?? '').trimEnd() === (step.modules?.[name].starter ?? '').trimEnd());
+    if (keep && same) return dropDraft();
+    saveCode(lessonId, step.carry ? step.id : draftKey(), code);
+    for (const [name, text] of Object.entries(sources)) saveCode(lessonId, step.carry ? `${step.id}@${name}` : draftKey(name), text);
+  }
+  function dropDraft(): void {
+    window.clearTimeout(saveTimer);
+    saveTimer = 0;
+    for (const key of [draftKey(), passedKey, ...moduleNames.map((name) => draftKey(name))]) if (loadCode(lessonId, key) !== undefined) deleteCode(lessonId, key);
+    restartButton.hidden = true;
+  }
+  window.addEventListener('pagehide', saveNow);
+  const restartButton = button('Start again', {
+    kind: 'ghost',
+    small: true,
+    icon: 'loop',
+    onClick: async () => {
+      const ok = await confirmDialog({
+        title: 'Start this exercise again?',
+        body: `Your code${moduleNames.length ? ' in all files' : ''} is replaced by the code that the exercise starts with.`,
+        confirm: 'Start again',
+        danger: true,
+      });
+      if (!ok || disposed) return;
+      bench.setCode(startCode);
+      bench.setSources(Object.fromEntries(moduleNames.map((name) => [name, step.modules?.[name].starter ?? ''])));
+      dropDraft();
+    },
+  });
+  restartButton.hidden = own === undefined || !keep;
+  if (again) dropDraft();
   // A Raspberry Pi program: the board plays the run. An input on it runs the
   // code again from that moment (it is not one more attempt).
   const board = step.board
@@ -111,7 +172,7 @@ export function renderExercise(step: ExerciseStep, ctx: StepContext): StepView {
       checksList,
       feedback,
       hintList,
-      h('div', { class: 'exercise-help' }, hintButton, solutionButton, baseButton),
+      h('div', { class: 'exercise-help' }, hintButton, solutionButton, baseButton, restartButton),
       solutionSlot,
     ),
     h('div', { class: 'split-visual', 'data-enter': true }, board?.el ?? null, bench.el),
@@ -212,6 +273,10 @@ export function renderExercise(step: ExerciseStep, ctx: StepContext): StepView {
         noteAnswer(lessonId, `${step.isExtra ? 'extra' : 'step'}:${step.id}`, helped || attempts > 2);
         ctx.done();
       }
+      if (keep) {
+        saveNow();
+        if (loadCode(lessonId, draftKey()) !== undefined) saveCode(lessonId, passedKey, '1');
+      }
       feedback.replaceChildren(
         panel('good', 'All checks pass.', step.after ? md(step.after, 'prose prose-small') : null),
       );
@@ -273,6 +338,8 @@ export function renderExercise(step: ExerciseStep, ctx: StepContext): StepView {
   return {
     el,
     dispose() {
+      saveNow();
+      window.removeEventListener('pagehide', saveNow);
       disposed = true;
       bench.dispose();
       board?.dispose();

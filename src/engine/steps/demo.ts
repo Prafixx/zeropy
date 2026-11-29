@@ -10,13 +10,14 @@ import type { Feed, Pick } from '@/kit/actors/variable-boxes';
 import type { TraceFrame, TraceVisual } from '@/kit/visuals';
 import { runPython, warmPython } from '@/py/runner';
 import type { CallFrame, DemoStep, RunResult, VarState } from '../types';
-import { h, icon, md, mdInline } from '../ui';
+import { button, h, icon, md, mdInline } from '../ui';
 import type { StepContext, StepView } from './context';
 import { legend } from './hook';
 import { createBoard } from './board';
 import { createWorkbench } from './workbench';
 import type { WorkbenchOptions } from './workbench';
 
+/** A longer run is played up to here; then the picture shows its end. */
 const MAX_PLAYED_STEPS = 36;
 const ASSIGN = /^\s*([A-Za-z_]\w*)\s*=\s*(.+)$/;
 
@@ -174,6 +175,14 @@ export function renderDemo(step: DemoStep, ctx: StepContext, options: DemoOption
   let visual: TraceVisual | null = null;
   let disposed = false;
   let token = 0;
+  // The picture that plays now: what ends it at once, and when it has ended.
+  let endPlay: (() => void) | null = null;
+  let played: Promise<void> = Promise.resolve();
+  const skip = button('Skip', { kind: 'plain', small: true, icon: 'skip', onClick: () => endPlay?.() });
+  skip.classList.add('stage-skip');
+  skip.title = 'Skip to the end of the picture';
+  skip.setAttribute('aria-label', 'Skip to the end of the picture');
+  skip.hidden = true;
   const ticked = step.experiments.map(() => false);
 
   const todo = step.experiments.map((experiment) =>
@@ -194,6 +203,8 @@ export function renderDemo(step: DemoStep, ctx: StepContext, options: DemoOption
     manageFiles: options.manageFiles,
     onEdit: () => options.onEdit?.(bench.getCode(), bench.getSources()),
   });
+  // Next to Run, where it covers nothing of the picture.
+  bench.frame.querySelector('.bench-bar')?.lastElementChild?.before(skip);
   // A Raspberry Pi program: the board plays the run; an input runs it again from that moment.
   const board =
     visualName === 'board'
@@ -247,7 +258,24 @@ export function renderDemo(step: DemoStep, ctx: StepContext, options: DemoOption
     });
     bench.setOutput('');
     bench.showError(null);
-    if (visual) await finished(visual.show(at(null, [], '')));
+    // "Skip to the end", a new run, or leaving: the rest is not played.
+    let skipped = false;
+    let moving: ReturnType<TraceVisual['show']> | null = null;
+    let wake: () => void = () => undefined;
+    const show = async (frame: TraceFrame): Promise<void> => {
+      if (!visual || skipped) return;
+      moving = visual.show(frame);
+      await finished(moving);
+    };
+    endPlay = () => {
+      skipped = true;
+      skip.hidden = true;
+      moving?.progress(1);
+      wake();
+    };
+    skip.hidden = result.steps.length < 4;
+    frame.classList.add('is-playing');
+    await show(at(null, [], ''));
     const verdicts: Record<number, boolean> = {};
     const ran = new Set<number>();
     // For-loops: the values of the loop that runs now, and how many were taken.
@@ -274,7 +302,7 @@ export function renderDemo(step: DemoStep, ctx: StepContext, options: DemoOption
       const idOf = (name: string) => (depth >= 0 && own.has(name) ? `${depth}:${name}` : name);
       const storeId = (name: string) => (depth >= 0 ? `${depth}:${name}` : name);
       // A long loop is not played to the end: after some steps, jump there.
-      if (i >= MAX_PLAYED_STEPS) continue;
+      if (i >= MAX_PLAYED_STEPS || skipped) continue;
       bench.markLine(item.line);
       const isLast = i === result.steps.length - 1;
       const verdict = isLast && result.error ? undefined : verdictOf(lines, item.line, result.steps[i + 1]?.line);
@@ -362,25 +390,24 @@ export function renderDemo(step: DemoStep, ctx: StepContext, options: DemoOption
         // A call ended and the next call started at once (for example
         // `f(a) + f(b)`): first the desk closes, then a new desk opens.
         const closing = { from, verdicts: { ...verdicts }, feed, pick, frames: frames.slice(0, keep), ret };
-        if (visual) await finished(visual.show(at(item.line, item.vars, out, closing)));
+        await show(at(item.line, item.vars, out, closing));
         const extra = { from: opening, verdicts: { ...verdicts }, feed, frames };
-        if (visual) await finished(visual.show(at(item.line, item.vars, out, extra)));
+        await show(at(item.line, item.vars, out, extra));
       } else {
         // An error that try catches: the next line that runs is an except line.
         const caught = !isLast && EXCEPT.test(lines[(result.steps[i + 1]?.line ?? 0) - 1] ?? '') && !EXCEPT.test(lineText);
         const extra = { from: { ...from, ...opening }, verdicts: { ...verdicts }, feed, pick, frames, ret, error: caught };
-        if (visual) await finished(visual.show(at(item.line, item.vars, out, extra)));
+        await show(at(item.line, item.vars, out, extra));
       }
       bench.setOutput(result.stdout.slice(0, item.out));
-      await sleep(260);
+      await Promise.race([sleep(260), new Promise<void>((resolve) => (wake = resolve))]);
     }
+    skip.hidden = true;
     if (mine !== token || disposed) return;
-    // A long or very deep run: the picture shows only its start (harness.py).
-    if (result.traceCut) {
-      const why =
-        result.traceCut === 'depth'
-          ? 'The picture stops here: more than 25 calls ran one inside the other. The output shows the whole run.'
-          : 'The picture shows only the first 400 lines that ran. The output shows the whole run.';
+    // A long or very deep run: the picture plays its start, then shows its end.
+    const shown = Math.min(result.steps.length, MAX_PLAYED_STEPS);
+    if (!skipped && (result.traceCut || result.steps.length > MAX_PLAYED_STEPS)) {
+      const why = `The picture played the first ${shown} steps of a long run. Now it shows the end.`;
       frame.append(h('div', { class: 'stage-hint stage-cut' }, why));
     }
     const errorLine = result.error?.line ?? null;
@@ -390,7 +417,8 @@ export function renderDemo(step: DemoStep, ctx: StepContext, options: DemoOption
       at(errorLine, result.vars, result.stdout, {
         error: Boolean(result.error),
         verdicts,
-        skipped: result.steps.length > 0 ? skippedLines(lines, ran) : [],
+        // Not known for a run that was recorded only in part.
+        skipped: result.steps.length > 0 && !result.traceCut ? skippedLines(lines, ran) : [],
       }),
     );
     bench.setOutput(result.stdout);
@@ -405,6 +433,10 @@ export function renderDemo(step: DemoStep, ctx: StepContext, options: DemoOption
   async function onRun(code: string, from?: number): Promise<void> {
     if (board && from === undefined) board.reset();
     const mine = ++token;
+    // The picture of the run before may still play: end it.
+    endPlay?.();
+    await played.catch(() => undefined);
+    if (mine !== token || disposed) return;
     frame.querySelector('.stage-hint')?.remove();
     const done = await bench.interact((stdin, seed) =>
       runPython({
@@ -421,7 +453,17 @@ export function renderDemo(step: DemoStep, ctx: StepContext, options: DemoOption
     if (board) {
       board.play(result.gpio, result.stdout, from);
       bench.showError(result.error);
-    } else await play(result, code, mine);
+    } else {
+      // The program has run: only its picture plays now, so Run is free again.
+      if (hasStage) bench.release();
+      played = play(result, code, mine).finally(() => {
+        endPlay = null;
+        frame.classList.remove('is-playing');
+      });
+      await played;
+      // Also after a newer run: what this run reached still counts.
+      if (disposed) return;
+    }
     result.checks.forEach((check, i) => {
       if (!check.pass || ticked[i]) return;
       ticked[i] = true;
@@ -461,6 +503,7 @@ export function renderDemo(step: DemoStep, ctx: StepContext, options: DemoOption
     dispose() {
       disposed = true;
       token += 1;
+      endPlay?.();
       bench.dispose();
       board?.dispose();
       visual?.dispose();

@@ -15,6 +15,8 @@ export interface Workbench {
   el: HTMLElement;
   frame: HTMLElement;
   run(): void;
+  /** The result is there and only its picture still plays: Run can be pressed again. */
+  release(): void;
   /**
    * Runs a program that may call input(). Each time the program needs an
    * answer, the learner types it and the program runs again from the start
@@ -108,6 +110,7 @@ const MAIN = 'main.py';
 export function createWorkbench(options: WorkbenchOptions): Workbench {
   let editor: CodeEditor | null = null;
   let busy = false;
+  let runs = 0;
   let disposed = false;
   let pending = options.code.trimEnd();
   // The tabs: main.py first, then the other files. A file keeps its own text
@@ -315,6 +318,7 @@ export function createWorkbench(options: WorkbenchOptions): Workbench {
 
   function run(): void {
     if (busy) return;
+    const mine = ++runs;
     setBusy(true);
     options
       .onRun(getCode())
@@ -323,7 +327,10 @@ export function createWorkbench(options: WorkbenchOptions): Workbench {
         setOutput('');
         status.textContent = 'Something went wrong. Try again.';
       })
-      .finally(() => setBusy(false));
+      .finally(() => {
+        // Not for an older run whose picture was still playing.
+        if (mine === runs) setBusy(false);
+      });
   }
 
   /** Shows a field under the output and waits for one answer. */
@@ -518,6 +525,7 @@ export function createWorkbench(options: WorkbenchOptions): Workbench {
     el,
     frame,
     run,
+    release: () => setBusy(false),
     interact,
     setOutput,
     setWindow,

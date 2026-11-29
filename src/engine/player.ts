@@ -47,7 +47,7 @@ function renderStep(step: Step, ctx: StepContext): StepView {
     case 'worked':
       return renderWorked(step, ctx);
     case 'exercise':
-      return renderExercise(step, ctx);
+      return renderExercise(step, ctx, { keep: true });
     case 'local':
       return renderLocal(step, ctx);
     case 'terminal':

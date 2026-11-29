@@ -26,13 +26,22 @@ interface Group {
   id: string;
   title: string;
   kicker: string;
+  /** The heading in the index: the Python course, or a path. */
+  heading: string;
   lessons: LessonFacts[];
 }
 
 export function mountCheatSheet(root: HTMLElement): () => void {
   const groups: Group[] = [];
 
-  course.modules.forEach((mod, m) => {
+  // The Python modules, then the modules of each path (Linux, Pi ...).
+  const parts = [
+    ...course.modules.map((mod, m) => ({ id: `m${m + 1}`, mod, title: mod.title, kicker: `Module ${m + 1}`, heading: 'Python' })),
+    ...(course.paths ?? []).flatMap((path) =>
+      path.modules.map((mod, m) => ({ id: `${path.id}-${m + 1}`, mod, title: mod.title, kicker: path.short, heading: path.title })),
+    ),
+  ];
+  parts.forEach(({ id, mod, title, kicker, heading }) => {
     const lessons: LessonFacts[] = [];
     for (const ref of mod.lessons) {
       const lesson = getLesson(ref.id);
@@ -47,7 +56,7 @@ export function mountCheatSheet(root: HTMLElement): () => void {
       });
       if (entries.length) lessons.push({ lesson, entries });
     }
-    if (lessons.length) groups.push({ id: `m${m + 1}`, title: mod.title, kicker: `Module ${m + 1}`, lessons });
+    if (lessons.length) groups.push({ id, title, kicker, heading, lessons });
   });
 
   const count = (g: Group, only = false): number => g.lessons.reduce((n, l) => n + (only ? l.entries.filter(matches) : l.entries).length, 0);
@@ -99,7 +108,7 @@ export function mountCheatSheet(root: HTMLElement): () => void {
       return h(
         'div',
         { class: 'pane-part sheet-part' },
-        h('span', { class: 'kicker' }, 'All modules'),
+        h('span', { class: 'kicker' }, 'All modules and paths'),
         h('h2', { class: 'pane-title' }, `${hits} of ${total} key facts match`),
         ...(blocks.length ? blocks : [empty()]),
       );
@@ -109,13 +118,13 @@ export function mountCheatSheet(root: HTMLElement): () => void {
     results,
     ...groups.map((g, i) => ({
       id: g.id,
-      group: i === 0 ? 'Modules' : undefined,
+      group: g.heading !== groups[i - 1]?.heading ? g.heading : undefined,
       label: g.title,
       note: `${g.kicker} · ${count(g)} facts`,
       render: () => part(g),
     })),
   ];
-  const pane = twoPane('Modules of the cheat sheet', items, groups[0]?.id);
+  const pane = twoPane('Modules and paths of the cheat sheet', items, groups[0]?.id);
 
   const countEl = h('span', { class: 'sheet-count', 'aria-live': 'polite' }, `${total} key facts`);
   const search = h('input', {
@@ -155,7 +164,7 @@ export function mountCheatSheet(root: HTMLElement): () => void {
           'header',
           { class: 'zp-page-head', 'data-enter': true },
           h('h1', { class: 'display' }, 'Cheat sheet'),
-          h('p', { class: 'lead' }, 'The key facts of every lesson. Search for a word, or pick a module.'),
+          h('p', { class: 'lead' }, 'The key facts of every lesson, also of the paths. Search for a word, or pick a part.'),
           h('label', { class: 'sheet-search-row' }, icon('search', 20), search, countEl),
         ),
         h('div', { class: 'pane-wrap', 'data-enter': true }, pane.el),

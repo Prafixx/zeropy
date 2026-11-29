@@ -525,6 +525,10 @@ export interface PyError {
   traceback: string;
   /** The program called input() and no answer was left. */
   needsInput?: boolean;
+  /** The classes above the class of the error, nearest first. */
+  kinds?: string[];
+  /** The learner's program wrote this error class. */
+  own?: boolean;
 }
 
 export interface CheckResult {
@@ -670,7 +674,7 @@ export interface RunResult {
   steps: TraceStep[];
   /** Only with trace: one event for each start of a for-loop. */
   feeds?: FeedEvent[];
-  /** Only with trace: the steps show only the start of the run (too many
+  /** Only with trace: the steps hold only the start of the run (too many
    * lines, or too many calls inside calls). */
   traceCut?: 'lines' | 'depth' | null;
   checks: CheckResult[];

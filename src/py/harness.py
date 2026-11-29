@@ -290,7 +290,21 @@ def _describe(exc):
         "at": at,
         "traceback": text.rstrip().replace("_NeedInput", "EOFError"),
         "needsInput": needs_input,
+        # The classes above it (for an error class without its own explanation),
+        # and is it a class that the learner wrote?
+        "kinds": [c.__name__ for c in type(exc).__mro__[1:] if issubclass(c, BaseException)],
+        "own": _is_own_class(type(exc)),
     }
+
+
+def _is_own_class(cls):
+    """A class of the learner's program: in main.py, or in one of their files."""
+    if cls.__module__ == "__main__":
+        # The classes of the harness (its pretend requests, gpiozero, tkinter)
+        # are in __main__ too: they were there before the first program.
+        return _ready_errors is not None and cls not in _ready_errors
+    path = getattr(sys.modules.get(cls.__module__), "__file__", None) or ""
+    return path.startswith(os.getcwd() + os.sep) and os.getcwd() != "/"
 
 
 class _FeedWrap(ast.NodeTransformer):
@@ -1903,13 +1917,22 @@ def _truthy(expr, env):
 
 
 _pristine = None
+_ready_errors = None
+
+
+def _error_classes(cls=BaseException):
+    found = {cls}
+    for child in type.__subclasses__(cls):
+        found |= _error_classes(child)
+    return found
 
 
 def _restore_python():
     """A program can change Python itself: `import builtins; builtins.print = 5`,
     or an empty sys.path. The next program must start with a clean Python."""
-    global _pristine
+    global _pristine, _ready_errors
     if _pristine is None:
+        _ready_errors = _error_classes()
         _pristine = (dict(vars(builtins)), list(sys.path), dict(sys.modules), sys.getrecursionlimit())
         return
     names, path, modules, limit = _pristine
