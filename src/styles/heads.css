@@ -1,0 +1,150 @@
+/* ==========================================================================
+   The Back button (ui.ts backButton): one for the whole app. A small frame
+   like the window buttons: the arrow first, then the word.
+   ========================================================================== */
+.btn.btn-back {
+  gap: var(--s-2);
+  min-height: 36px;
+  padding: 0 var(--s-4) 0 var(--s-3);
+  border: 2px solid var(--border-strong);
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--paper-2) 80%, transparent);
+  box-shadow: none;
+  color: var(--ink-2);
+  font: var(--display-weight) 15px / 1 var(--font-display);
+}
+.btn.btn-back .icon {
+  order: -1;
+  transition: translate var(--dur-2) var(--ease);
+}
+.btn.btn-back:hover:not(:disabled) {
+  border-color: var(--ink-3);
+  background: var(--paper-3);
+  color: var(--ink);
+}
+.btn.btn-back:hover:not(:disabled) .icon {
+  translate: -2px 0;
+}
+.btn.btn-back:active:not(:disabled) {
+  transform: translateY(1px);
+  box-shadow: none;
+}
+.btn.btn-back:focus-visible {
+  outline: 2px solid var(--info);
+  outline-offset: 2px;
+}
+.btn.btn-back[hidden] {
+  opacity: 0.45;
+  display: none;
+}
+
+@keyframes zp-rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+/* "See the course": the same index and panel, in the home frame. */
+.home:has(.pane-page) {
+  flex-direction: column;
+}
+.home:has(.pane-page) > .home-main {
+  flex: 1;
+  min-height: 0;
+  flex-direction: column;
+  width: 100%;
+  max-width: none;
+}
+.home:has(.pane-page) > .foot {
+  flex: none;
+  margin-top: 0;
+  padding-block: var(--s-2) var(--s-3);
+}
+.course-row.is-next {
+  background: color-mix(in srgb, var(--accent) 10%, var(--paper-2));
+}
+.course-row.is-done .pane-row-text strong {
+  color: var(--ink-2);
+}
+.course-check {
+  display: inline-grid;
+  margin-right: var(--s-2);
+  color: var(--success);
+  vertical-align: -2px;
+}
+.course-outcome {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--s-3);
+  color: var(--ink);
+  font-size: 15px;
+}
+.course-outcome .icon {
+  flex: none;
+  margin-top: 2px;
+  color: var(--success);
+}
+.pane-tab .meter {
+  flex: none;
+  width: 44px;
+}
+
+/* ==========================================================================
+   Page titles: centred on the content area (the window less the folded
+   menu; the open menu is an overlay and changes nothing), at the same
+   height on every page. A Back button sits on its own line above, on the
+   left, inside the content area: never under the menu or the bar.
+   ========================================================================== */
+.app-page > .player > .player-main,
+.app-page > .home > .home-main:not(.home-start) {
+  padding-top: var(--page-top);
+}
+.zp-page-head,
+.player-main.is-page .single > h1.display,
+.step-body.playground > h1,
+.step-body.playground > .playground-lead {
+  text-align: center;
+}
+.zp-page-head {
+  justify-items: center;
+  position: relative;
+}
+.zp-page-head .lead,
+.step-body.playground > .playground-lead {
+  margin-inline: auto;
+}
+.page-back {
+  justify-self: start;
+  margin-bottom: calc(var(--s-1) * -1);
+}
+/* Lessons: the head of each step centred above its content too. */
+.step-head {
+  justify-items: center;
+  text-align: center;
+}
+.step-head .step-kicker {
+  justify-content: center;
+}
+/* Every page: the same gutter on both sides (a scrollbar no longer pulls
+   the centre to the left); one-column pages centre their title too. */
+.app-page .player-main {
+  scrollbar-gutter: stable both-edges;
+}
+.app-page .single > h1.display {
+  margin-top: 0;
+  text-align: center;
+}
+/* The Back button on the line of the title, on the left: the title stays
+   at the height of every other title. A narrow window: its own line. */
+.zp-page-head > .page-back {
+  position: absolute;
+  top: 0;
+  left: 0;
+  margin: 0;
+}
+@media (max-width: 900px) {
+  .zp-page-head > .page-back {
+    position: static;
+  }
+}

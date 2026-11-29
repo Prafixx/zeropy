@@ -1,0 +1,120 @@
+/* ==========================================================================
+   Settings: a framed panel like the rest of the app. A title bar, then two
+   columns of cards (look and motion; progress and version). The choices are
+   pixel segments: the chosen one amber, on a ledge. One column on a phone.
+   ========================================================================== */
+.menu-side {
+  container-type: inline-size;
+  width: min(620px, calc(100vw - var(--side-w) - var(--side-gap) - var(--s-8)));
+  padding: 0;
+  border: 2px solid var(--border-strong);
+  background: var(--paper-1);
+  box-shadow:
+    0 6px 0 var(--ledge),
+    0 24px 60px rgb(0 0 0 / 0.45);
+  overflow: auto;
+}
+:root[data-theme='dark'] .menu-side {
+  text-shadow: none;
+}
+.menu-head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--s-3) var(--s-3) var(--s-3) var(--s-5);
+  border-bottom: 2px solid var(--border);
+  background: var(--paper-2);
+}
+.menu-title {
+  margin: 0;
+  font: var(--display-weight) 20px / 1.1 var(--font-display);
+}
+.menu-close {
+  width: 32px;
+  height: 32px;
+}
+.menu-cols {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s-5);
+  padding: var(--s-5);
+}
+.menu-col {
+  display: grid;
+  align-content: start;
+  gap: var(--s-3);
+}
+.menu-kicker {
+  color: var(--accent-text);
+}
+@container (max-width: 520px) {
+  .menu-cols {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.menu-side .menu-card {
+  margin: 0;
+  padding: var(--s-4);
+  border: 2px solid var(--border);
+  background: var(--paper-2);
+  box-shadow: 0 4px 0 var(--border);
+}
+.menu-side .menu-group + .menu-group,
+.menu-side .menu-note-info + .menu-group {
+  margin-top: 0;
+  padding-top: var(--s-4);
+  border-top: 2px solid var(--border);
+}
+.menu-side .menu-group legend {
+  float: left;
+  width: 100%;
+  margin-bottom: var(--s-3);
+  font: var(--display-weight) 16px / 1.2 var(--font-display);
+  color: var(--ink);
+}
+.menu-side .menu-group legend + * {
+  clear: both;
+}
+/* Pixel segments: one frame, the chosen one amber on a ledge. */
+.menu-side .segmented {
+  gap: 4px;
+  padding: 4px;
+  border: 2px solid var(--border-strong);
+  background: var(--paper-1);
+}
+.menu-side .segment {
+  font-family: var(--font-display);
+  font-size: 14px;
+  transition:
+    background var(--dur-2) var(--ease),
+    color var(--dur-2) var(--ease);
+}
+:root .menu-side .segment:has(input:checked) {
+  background: var(--accent);
+  color: var(--accent-ink);
+  box-shadow: 0 2px 0 var(--accent-ledge);
+}
+.menu-side .menu-note {
+  margin-top: var(--s-2);
+  font-size: 13px;
+  color: var(--ink-3);
+}
+.menu-side .menu-note-info {
+  margin: 0;
+}
+.menu-side .menu-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s-2);
+}
+.menu-side .menu-version {
+  font: var(--display-weight) 18px / 1.2 var(--font-display);
+}
+@media (max-width: 720px) {
+  .menu-side {
+    width: auto;
+  }
+}

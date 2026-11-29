@@ -1,0 +1,79 @@
+/* ==========================================================================
+   The audit of the lesson screens (29 Nov 2026): each kind of detail fixed
+   once, for every screen.
+   ========================================================================== */
+/* Ghost buttons (Show a hint, Skip, the steps of the debugger, Start
+   again) read as buttons: a light frame at rest, a clear one under the
+   pointer, the same radius and line as the others. */
+.btn.btn-ghost {
+  border-color: var(--border);
+  background: transparent;
+}
+.btn.btn-ghost:hover:not(:disabled) {
+  border-color: var(--ink-3);
+  background: var(--paper-3);
+  color: var(--ink);
+}
+.btn.btn-ghost:focus-visible,
+.btn.btn-plain:focus-visible,
+.btn.btn-primary:focus-visible {
+  outline: 2px solid var(--info);
+  outline-offset: 2px;
+}
+/* A disabled button: a dashed frame and quiet words, still readable; no
+   ledge, no pointer. */
+.btn:disabled,
+.btn[aria-disabled='true'] {
+  opacity: 1;
+  border-style: dashed;
+  border-color: var(--border-strong);
+  background: transparent;
+  box-shadow: none;
+  color: var(--ink-3);
+  cursor: default;
+}
+:root[data-theme='dark'] .btn:disabled,
+:root[data-theme='dark'] .btn[aria-disabled='true'] {
+  border-color: var(--border-strong);
+}
+.btn.btn-back:disabled {
+  opacity: 1;
+}
+/* "Check my prediction": as tall as the answer box beside it. */
+.predict-row {
+  align-items: stretch;
+}
+.predict-row > .btn {
+  height: auto;
+  align-self: stretch;
+}
+/* Captions in pictures: the tiny pixel caps of every other label. */
+.pr2d-cap {
+  font: 400 11px / 1.2 var(--font-tiny);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+/* Scrollbars: thin, in the colours of the app (no light grey default). */
+:root {
+  scrollbar-color: color-mix(in srgb, var(--border-strong) 80%, transparent) transparent;
+  --title-top: color-mix(in srgb, var(--ink) 80%, var(--ink-3));
+  --title-low: color-mix(in srgb, var(--ink) 72%, var(--accent-text));
+  --title-edge: color-mix(in srgb, var(--accent) 38%, transparent);
+  --title-glow: transparent;
+  --px: calc(var(--px-base, 3) * 1px);
+  --px-s: 2px;
+  --px-line: var(--border-strong);
+  --px-hi: rgb(255 255 255 / 0.7);
+  --px-lo: rgb(29 28 38 / 0.1);
+  --px-corners: polygon(0 var(--px), var(--px) var(--px), var(--px) 0, calc(100% - var(--px)) 0, calc(100% - var(--px)) var(--px), 100% var(--px), 100% calc(100% - var(--px)), calc(100% - var(--px)) calc(100% - var(--px)), calc(100% - var(--px)) 100%, var(--px) 100%, var(--px) calc(100% - var(--px)), 0 calc(100% - var(--px)));
+  --page-bottom: var(--s-12);
+  --side-open-delay: 90ms;
+  --side-open-time: 150ms;
+  --side-open-ease: cubic-bezier(0.2, 0, 0.38, 0.9);
+  --side-close-delay: 120ms;
+  --side-close-time: 220ms;
+  --side-close-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+* {
+  scrollbar-width: thin;
+}

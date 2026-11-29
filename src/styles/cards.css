@@ -1,0 +1,132 @@
+/* ==========================================================================
+   Cards and grids: one system for the pages of many cards (Cheat sheet,
+   Knowledge, Mixed practice, After the course). A page head, sections with a
+   small label and a title, a grid that fills the width, and cards of one
+   kind: the same padding, radius, border and ledge; a foot that always sits
+   at the bottom, so cards in a row line up.
+   ========================================================================== */
+.zp-page {
+  width: 100%;
+  max-width: 1080px;
+  margin-inline: auto;
+  container-type: inline-size;
+}
+.player-main.is-page > .step-body:has(> .zp-page) {
+  max-width: 1080px;
+}
+.zp-page-head {
+  display: grid;
+  gap: var(--s-3);
+  margin-bottom: var(--s-8);
+}
+.zp-page-head .lead {
+  margin: 0;
+  max-width: 62ch;
+}
+.zp-section-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--s-4);
+  margin: var(--s-10) 0 var(--s-5);
+  padding-bottom: var(--s-3);
+  background: repeating-linear-gradient(90deg, var(--border-strong) 0 4px, transparent 4px 8px) left bottom / 100% 2px no-repeat;
+}
+.zp-section-head .kicker {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--accent-text);
+}
+.zp-section-title {
+  margin: 0;
+  font: var(--display-weight) 24px / 1.15 var(--font-display);
+}
+.zp-section-note {
+  flex: none;
+  max-width: 50%;
+  color: var(--ink-3);
+  font-size: 14px;
+  text-align: right;
+}
+.zp-grid {
+  --zp-min: 250px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--zp-min)), 1fr));
+  gap: var(--s-4);
+  align-items: stretch;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.zp-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+  min-width: 0;
+  margin: 0;
+  padding: var(--s-5);
+  border: 2px solid var(--border);
+  background: var(--paper-2);
+  box-shadow: 0 4px 0 var(--border);
+}
+.zp-card-title {
+  margin: 0;
+  font: var(--display-weight) 19px / 1.2 var(--font-display);
+}
+.zp-card.is-locked {
+  border-style: dashed;
+  background: color-mix(in srgb, var(--paper-2) 70%, transparent);
+  box-shadow: none;
+}
+/* The one card that matters most on a page: amber edge, side by side. */
+:root[data-theme='dark'] .zp-card {
+  text-shadow: none;
+}
+@media (max-width: 560px) {
+  .zp-section-head {
+    flex-wrap: wrap;
+  }
+  .zp-section-note {
+    max-width: none;
+    text-align: left;
+  }
+}
+
+/* The four pages on the card system: what each one needs on top of it. */
+.sheet .zp-grid {
+  --zp-min: 240px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.next .zp-card {
+  margin-top: 0;
+  padding: var(--s-6);
+}
+.next .next-ideas,
+.next .next-path {
+  margin: 0;
+}
+/* Knowledge: the levels as five small cards; each module a card with its
+   lessons inside, two modules side by side on a wide screen. */
+.know-tiles {
+  --zp-min: 150px;
+  margin-top: 0;
+  border: 0;
+  background: none;
+  overflow: visible;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr));
+}
+.know-tile {
+  gap: var(--s-1);
+  padding: var(--s-4);
+}
+.know-tile + .know-tile {
+  border-left: 2px solid var(--border);
+}
+.know-lessons .know-lesson {
+  border: 0;
+  border-top: 1px solid var(--border);
+  background: none;
+}
+.know-lessons .know-lesson > summary {
+  padding-inline: 0;
+}

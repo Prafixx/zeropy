@@ -1,0 +1,353 @@
+/* ---------- Home ---------- */
+.home-main {
+  max-width: var(--wrap);
+  margin: 0 auto;
+  padding: var(--s-8) var(--s-6) var(--s-16);
+  display: grid;
+  gap: var(--s-12);
+}
+
+/* Today: continue, then review, mistakes and progress. */
+.today {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: var(--s-4);
+}
+.today-card {
+  background: var(--paper-2);
+  border: 1px solid var(--border);
+  padding: var(--s-5);
+}
+.today-continue {
+  display: grid;
+  gap: var(--s-3);
+  align-content: start;
+  justify-items: start;
+  padding: var(--s-6);
+}
+.today-title {
+  font: var(--display-weight) var(--text-3xl) / 1.15 var(--font-display);
+}
+.today-progress {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  width: 100%;
+  max-width: 420px;
+  margin: var(--s-1) 0 var(--s-2);
+}
+
+/* A thin progress bar. */
+.meter {
+  flex: 1;
+  display: block;
+  min-width: 60px;
+  overflow: hidden;
+}
+.meter > i {
+  display: block;
+  height: 100%;
+  background: var(--success);
+  transform-origin: left center;
+  animation: meter-in var(--dur-5) var(--ease) both;
+}
+@keyframes meter-in {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+/* A first visit. */
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: var(--s-10);
+  align-items: center;
+}
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-3);
+  padding-top: var(--s-2);
+}
+
+/* The first screen: the hero alone, in the middle of the window. The sizes
+   grow in steps (not fluid), so the pixel font stays sharp. */
+.home:has(> .home-start) {
+  height: 100%;
+}
+.home-start {
+  min-height: 100%;
+  align-content: center;
+  padding-block: var(--s-8);
+}
+.home-start .hero {
+  --hero-title: var(--text-hero);
+  --hero-code: 16px;
+  --hero-card: 440px;
+  --hero-stage: 210px;
+  width: 100%;
+}
+.home-start .hero-title {
+  font-size: var(--hero-title);
+}
+@media (min-width: 1360px) and (min-height: 760px) {
+  .home-start .hero {
+    --hero-title: 48px;
+    --hero-code: 18px;
+    --hero-card: 500px;
+    --hero-stage: 250px;
+  }
+}
+@media (min-width: 1680px) and (min-height: 920px) {
+  .home-start .hero {
+    --hero-title: 60px;
+    --hero-code: 20px;
+    --hero-card: 580px;
+    --hero-stage: 300px;
+  }
+  .home-start .lead {
+    font-size: 21px;
+  }
+}
+@media (max-width: 560px) {
+  .home-start {
+    padding-block: var(--s-3);
+  }
+  .home-start .hero {
+    --hero-title: 34px;
+    --hero-code: 14px;
+    --hero-stage: 166px;
+    gap: var(--s-4);
+  }
+  .home-start .lead {
+    font-size: 16px;
+  }
+  .home-start .today-continue {
+    padding: var(--s-5);
+  }
+  .home-start .today-stats {
+    grid-auto-rows: auto;
+  }
+  .home-start .today-stat {
+    padding: var(--s-3) var(--s-5);
+  }
+}
+.course-title {
+  font: var(--display-weight) var(--text-3xl) / 1.15 var(--font-display);
+  letter-spacing: -0.015em;
+}
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  justify-self: start;
+  margin-bottom: var(--s-2);
+  color: var(--ink-2);
+  font-size: var(--text-s);
+  text-decoration: none;
+}
+.back-link:hover {
+  color: var(--ink);
+}
+
+/* The course map. */
+.modules {
+  display: grid;
+  gap: var(--s-3);
+}
+.module {
+  background: var(--paper-2);
+  border: 1px solid var(--border);
+  padding: var(--s-5);
+}
+.module-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--s-4);
+  align-items: start;
+  margin-bottom: var(--s-4);
+}
+.module-head .kicker {
+  display: block;
+  margin-bottom: 2px;
+}
+.module-head h3 {
+  font: var(--display-weight) var(--text-xl) / 1.3 var(--font-display);
+}
+.module-head p {
+  margin-top: 2px;
+  color: var(--ink-2);
+  font-size: var(--text-m);
+}
+.module-meta {
+  display: grid;
+  grid-template-columns: auto 120px;
+  gap: var(--s-1) var(--s-3);
+  align-items: center;
+  justify-items: end;
+  font-size: var(--text-s);
+  color: var(--ink-3);
+}
+.module-meta .meter {
+  width: 120px;
+}
+.module-hours {
+  grid-column: 1 / -1;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-1);
+  font-size: var(--text-s);
+  color: var(--ink-3);
+}
+.module-lessons {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(232px, 1fr));
+  gap: 2px var(--s-3);
+  margin-inline: calc(-1 * var(--s-2));
+}
+/* A lesson: a quiet chip; done gets a check, a project a dashed edge. */
+.chip {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  width: 100%;
+  padding: 7px var(--s-2);
+  border-radius: var(--r-s);
+  font-size: var(--text-m);
+  color: var(--ink-3);
+}
+.chip.is-project {
+  font-weight: 600;
+}
+.chip.is-open {
+  color: var(--ink);
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background var(--dur-2) var(--ease),
+    border-color var(--dur-2) var(--ease);
+}
+.chip.is-open:hover {
+  background: var(--paper-3);
+}
+.chip > .icon {
+  flex: none;
+  color: var(--ink-3);
+}
+.chip.is-open.is-done .icon {
+  color: var(--success);
+}
+.chip small {
+  margin-left: auto;
+  padding-left: var(--s-2);
+  white-space: nowrap;
+  color: var(--ink-3);
+  font-size: var(--text-s);
+}
+.outcomes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s-2) var(--s-6);
+  width: 100%;
+}
+.outcomes li {
+  display: flex;
+  gap: var(--s-2);
+  align-items: flex-start;
+  font-size: var(--text-m);
+  color: var(--ink-2);
+}
+.outcomes .icon {
+  color: var(--success);
+  margin-top: 3px;
+}
+.paths {
+  margin-top: var(--s-12);
+}
+/* One quiet line at the end of the home page. */
+.foot {
+  border-top: 1px solid var(--border);
+  padding: var(--s-6);
+}
+.foot-inner {
+  max-width: var(--wrap);
+  margin: 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2) var(--s-6);
+  font-size: var(--text-s);
+  color: var(--ink-3);
+}
+.foot-inner a {
+  color: var(--ink-2);
+}
+
+.confetti {
+  position: fixed;
+  z-index: 999;
+  width: 9px;
+  height: 13px;
+  border-radius: 2px;
+  pointer-events: none;
+}
+
+/* ---------- Small screens ---------- */
+@media (max-width: 900px) {
+  .split,
+  .split-wide,
+  .hero {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+  }
+  .bar-title {
+    display: none;
+  }
+  .outcomes,
+  .today {
+    grid-template-columns: 1fr;
+  }
+  .home-main {
+    padding: var(--s-6) var(--s-4) var(--s-12);
+    gap: var(--s-10);
+  }
+  .player-main {
+    padding: 18px 16px 32px;
+  }
+  .stage-tall {
+    height: 300px;
+  }
+}
+@media (max-width: 560px) {
+  .bar,
+  .dock {
+    padding-inline: 12px;
+    gap: 10px;
+  }
+  .dock-note {
+    display: none;
+  }
+  .dock {
+    justify-content: space-between;
+  }
+  .module-head {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--s-3);
+  }
+  .module-meta {
+    justify-items: start;
+  }
+  .done-stats {
+    grid-template-columns: 1fr;
+  }
+  .predict-row {
+    flex-direction: column;
+  }
+  .vb2d {
+    gap: 8px;
+    padding-inline: 6px;
+  }
+  .vb2d-crate {
+    width: 92px;
+  }
+}

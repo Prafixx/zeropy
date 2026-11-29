@@ -1,0 +1,187 @@
+/* ---------- The title bar of the desktop app (src/engine/titlebar.ts) ----------
+   It replaces the plain bar of Windows. Windows draws its buttons on the
+   right (about 140px), over the same color. The name, then the lesson meter
+   across the middle, then the count and the full-screen button. */
+:root {
+  --titlebar-h: 0px;
+  --nebula-v: #a989dc;
+  --sky-cloud: 0.1;
+  --star-w: #6a6676;
+  --star-a: #d9951a;
+  --star-b: #4f6fe0;
+  --star-line: rgb(29 28 38 / 0.22);
+  --lesson-dim: 0.45;
+  --rail-w: 88px;
+  --side-w: 236px;
+  --side-gap: var(--s-3);
+  --page-top: var(--s-8);
+}
+:root.has-titlebar {
+  --titlebar-h: 36px;
+}
+.has-titlebar body {
+  padding-top: var(--titlebar-h);
+}
+.titlebar {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  height: 36px;
+  padding: 0 var(--s-1) 0 var(--s-3); /* the name lines up with the edge of the menu */
+  border-bottom: 1px solid var(--border);
+  background: var(--paper-2);
+  font: 400 11px / 1 var(--font-tiny);
+  letter-spacing: 0.1em;
+  color: var(--ink-3);
+  -webkit-app-region: drag;
+  user-select: none;
+  transition: transform var(--dur-3) var(--ease);
+}
+.titlebar-name {
+  flex: none;
+  margin-right: var(--s-10);
+  letter-spacing: 0.14em;
+}
+/* One cell for each Python lesson, across the middle of the bar, with room
+   on both sides. */
+.titlebar-progress {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  max-width: 1040px;
+  margin: 0 auto;
+}
+.titlebar-meter {
+  flex: 1;
+  display: flex;
+  gap: 2px;
+  padding: 2px;
+  border: 2px solid var(--border-strong);
+}
+.titlebar-meter i {
+  flex: 1;
+  height: 8px;
+  background: var(--paper-4);
+}
+.titlebar-meter i.is-on {
+  background: var(--success);
+}
+/* The window buttons: minimize, full screen, close. One size (40 x 28),
+   one centre line, 4px apart, in the pixel style of the app; close turns
+   red under the pointer, like every window. */
+.titlebar-controls {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: var(--s-10);
+  -webkit-app-region: no-drag;
+}
+.titlebar-btn {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 28px;
+  padding: 0;
+  border: 2px solid transparent;
+  border-radius: 4px;
+  background: none;
+  color: var(--ink-2);
+  cursor: pointer;
+  transition:
+    background var(--dur-2) var(--ease),
+    border-color var(--dur-2) var(--ease),
+    color var(--dur-2) var(--ease);
+}
+.titlebar-btn .icon {
+  display: grid;
+  place-items: center;
+}
+.titlebar-btn:hover,
+.titlebar-btn:focus-visible {
+  border-color: var(--border-strong);
+  background: var(--paper-3);
+  color: var(--ink);
+}
+.titlebar-btn:focus-visible {
+  outline: 2px solid var(--info);
+  outline-offset: 1px;
+}
+.titlebar-close:hover,
+.titlebar-close:focus-visible {
+  border-color: color-mix(in srgb, var(--tomato) 70%, #000);
+  background: var(--tomato);
+  color: #fff;
+}
+.titlebar-btn:active {
+  translate: 0 1px;
+}
+/* Full screen: the page takes the whole screen and the bar hides. It slides
+   down when the pointer touches the top edge, and stays while it is over it.
+   Windows hides its own buttons, so the bar needs no room for them. */
+.titlebar-edge {
+  display: none;
+}
+.is-full-screen {
+  --titlebar-h: 0px;
+}
+.is-full-screen .titlebar-edge {
+  display: block;
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 1001;
+  height: 6px;
+}
+.is-full-screen .titlebar {
+  transform: translateY(-100%);
+}
+.is-full-screen .titlebar-edge:hover + .titlebar,
+.is-full-screen .titlebar:hover,
+.is-full-screen .titlebar:focus-within {
+  transform: none;
+  box-shadow: 0 4px 0 var(--ledge);
+}
+:root[data-motion='reduced'] .titlebar {
+  transition: none;
+}
+
+/* ---------- Playground: the editor first, the picture beside it ---------- */
+.step-body.playground > h1 {
+  margin-bottom: var(--s-2);
+}
+.playground-lead {
+  margin-bottom: var(--s-6);
+}
+.playground .split {
+  display: block;
+}
+.playground .split-text {
+  display: none;
+}
+.playground .split-visual {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  grid-template-areas: 'bench stage' 'bench legend';
+  grid-template-rows: auto 1fr;
+  gap: var(--s-3) var(--s-6);
+  align-items: start;
+}
+.playground .bench {
+  grid-area: bench;
+  margin: 0;
+}
+.playground .stage-frame {
+  grid-area: stage;
+}
+.playground .legend {
+  grid-area: legend;
+}
+@media (max-width: 900px) {
+  .playground .split-visual {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: 'bench' 'stage' 'legend';
+  }
+}

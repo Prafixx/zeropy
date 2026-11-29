@@ -1,0 +1,375 @@
+/* ==========================================================================
+   Pixel boxes (round 5). One look for every box, button and control, like
+   the screens of an old pixel game:
+   - corners cut by one pixel step (no rounding, no plain square);
+   - a frame exactly one pixel thick;
+   - a little depth inside the frame: a light band on top and a dark band
+     at the bottom ("raised": cards, buttons), or the other way round
+     ("sunken": fields, code, answers). A press turns a raised box sunken.
+   The size of one pixel is --px-base in tokens.css. main.ts turns it into
+   --px in whole screen pixels, so edges stay sharp at any zoom.
+   Everything sits inside the box (clip-path and inset shadows), so no box
+   needs room around it, and nothing moves the layout.
+   ========================================================================== */
+
+/* 1. No rounded corners anywhere, except in the pictures of the lessons
+   (the Pi board, the scenes) where round things are round. */
+:not(.pi, .pi *, .stage *, .stage2d *, .confetti, .confetti *, .sc-ring, [class^='hz-'], [class^='sc-']),
+:not(.pi, .pi *, .stage *, .stage2d *, .confetti, .confetti *)::before,
+:not(.pi, .pi *, .stage *, .stage2d *, .confetti, .confetti *)::after {
+  border-radius: 0 !important;
+}
+
+/* 2. The frame: the same rule for every kind of box. --n is the size of
+   one pixel for this box. */
+:is(
+  /* raised: cards and panels */
+  .px-box, .zp-card, .pane-nav, .pane-body, .today-card, .today-stats, .hero-card, .panel, .keycards,
+  .zp-dialog, .menu-panel, .menu-panel .menu-card, .sheet-card, .next-card, .next-tip,
+  .practice-list, .mistake-row, .know-tile, .know-lesson, .checks, .todo, .local-box, .errcard,
+  .outcomes-box, .done-stats div, .dbg, .dbg-list, .dbg-stack, .mb, .gw, .term-frame, .bench-frame,
+  .bench-files, .stage-frame, .stage, .stage2d, .order-card, .file-card, .chart, .option,
+  .done-practice, .stage-notice, .module, .trace-table, .pane-rows, .playground .split-visual,
+  .playground .legend, .segmented,
+  /* sunken: fields, code, output, answers */
+  .code, .out, .bench-out, .traceback, .predict-input, .blank-input, .sheet-search-row, .bench-args,
+  .dbg-out, .dbg-answer, .term-editor-text, .local-paste, .out-field, .gw-entry, .gw-list,
+  .out-inline, .order-list,
+  :is(input, textarea, select):not([type='radio'], [type='checkbox'], [type='range'], [type='color'], .sr-only, .sheet-search-row *, .mb-page *, .pi *)
+) {
+  --n: var(--px);
+  border-style: solid !important;
+  border-width: var(--n) !important;
+  clip-path: polygon(0 var(--n), var(--n) var(--n), var(--n) 0, calc(100% - var(--n)) 0, calc(100% - var(--n)) var(--n), 100% var(--n), 100% calc(100% - var(--n)), calc(100% - var(--n)) calc(100% - var(--n)), calc(100% - var(--n)) 100%, var(--n) 100%, var(--n) calc(100% - var(--n)), 0 calc(100% - var(--n)));
+  --px-top: var(--px-hi);
+  --px-bottom: var(--px-lo);
+  box-shadow:
+    inset 0 var(--n) 0 0 var(--px-top),
+    inset 0 calc(var(--n) * -1) 0 0 var(--px-bottom) !important;
+  backdrop-filter: none !important;
+}
+/* Sunken boxes: dark on top, light at the bottom, like a hole. */
+:is(
+  .code, .out, .bench-out, .traceback, .predict-input, .blank-input, .sheet-search-row, .bench-args,
+  .dbg-out, .dbg-answer, .term-editor-text, .local-paste, .out-field, .gw-entry, .gw-list,
+  .out-inline, .order-list,
+  :is(input, textarea, select):not([type='radio'], [type='checkbox'], [type='range'], [type='color'], .sr-only, .sheet-search-row *, .mb-page *, .pi *)
+) {
+  --px-top: var(--px-lo);
+  --px-bottom: var(--px-hi);
+}
+/* The default colour of a frame; any box with its own colour keeps it. */
+:where(
+  .px-box, .zp-card, .pane-nav, .pane-body, .today-card, .today-stats, .hero-card, .keycards, .zp-dialog,
+  .menu-panel, .sheet-card, .next-card, .next-tip, .practice-list, .mistake-row, .know-tile,
+  .know-lesson, .checks, .todo, .local-box, .outcomes-box, .done-stats div, .dbg, .mb, .gw,
+  .term-frame, .bench-frame, .stage-frame, .order-card, .file-card, .chart, .module, .pane-rows,
+  .code, .out, .bench-out, .traceback, .sheet-search-row, .segmented
+) {
+  border-color: var(--px-line);
+}
+/* Small things: the corners only, with a smaller pixel. */
+:is(
+  :not(pre) > code, .keycard-code, .chip, .option-key, .stamp, .nav-count, .know-badge, .bench-tab, .bench-add, .bench-newfile,
+  .mb-tab, .segment, .pane-tab, .meter, .file-mark, .local-num, .worked-num, .worked-goal-num,
+  .diag-num, .type-btn, .hints li, .menu-note-info
+) {
+  --n: var(--px-s);
+  clip-path: polygon(0 var(--n), var(--n) var(--n), var(--n) 0, calc(100% - var(--n)) 0, calc(100% - var(--n)) var(--n), 100% var(--n), 100% calc(100% - var(--n)), calc(100% - var(--n)) calc(100% - var(--n)), calc(100% - var(--n)) 100%, var(--n) 100%, var(--n) calc(100% - var(--n)), 0 calc(100% - var(--n)));
+}
+/* Focus: the frame turns blue (an outline would be cut by the corners). */
+:is(.option, .pane-tab, .know-lesson, .segment, .sheet-search-row, .predict-input, .blank-input,
+  :is(input, textarea, select):not([type='radio'], [type='checkbox'], [type='range'], .sr-only, .mb-page *)):is(:focus-visible, :focus-within) {
+  border-color: var(--info) !important;
+}
+.pane-tab:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 var(--px-s) var(--info);
+}
+
+/* 3. Buttons, icon buttons and the window buttons: the same frame, flat
+   pixel colours, and a press that sinks in (the bands swap, the words go
+   down). No lift and no glow: a pixel button moves only when pressed. */
+:is(.btn, .icon-btn, .titlebar-btn) {
+  --n: var(--px);
+  --up: 0px !important;
+  --px-top: var(--px-hi);
+  --px-bottom: var(--px-lo);
+  border-width: var(--n) !important;
+  clip-path: polygon(0 var(--n), var(--n) var(--n), var(--n) 0, calc(100% - var(--n)) 0, calc(100% - var(--n)) var(--n), 100% var(--n), 100% calc(100% - var(--n)), calc(100% - var(--n)) calc(100% - var(--n)), calc(100% - var(--n)) 100%, var(--n) 100%, var(--n) calc(100% - var(--n)), 0 calc(100% - var(--n)));
+  background-image: none !important;
+  box-shadow:
+    inset 0 var(--n) 0 0 var(--px-top),
+    inset 0 calc(var(--n) * -1) 0 0 var(--px-bottom) !important;
+  transform: none !important;
+}
+:is(.btn, .icon-btn, .titlebar-btn) > * {
+  transition: translate 60ms linear;
+}
+:root .btn.btn-primary {
+  --px-top: color-mix(in srgb, var(--accent) 45%, #fff);
+  --px-bottom: var(--accent-ledge);
+}
+:is(.btn, .icon-btn, .titlebar-btn):active:not(:disabled, [aria-disabled='true']) {
+  --px-top: rgb(0 0 0 / 0.32);
+  --px-bottom: transparent;
+}
+:root .btn.btn-primary:active:not(:disabled, [aria-disabled='true']) {
+  --px-top: var(--accent-ledge);
+  --px-bottom: transparent;
+}
+:is(.btn, .icon-btn, .titlebar-btn):active:not(:disabled, [aria-disabled='true']) > * {
+  translate: 0 1px;
+}
+:is(.btn, .icon-btn, .titlebar-btn):focus-visible {
+  outline: none !important;
+  border-color: var(--info) !important;
+}
+:is(.btn, .icon-btn):is(:disabled, [aria-disabled='true']),
+:root .btn.btn-ghost {
+  --px-top: transparent;
+  --px-bottom: transparent;
+}
+:root .btn.btn-ghost:hover:not(:disabled, [aria-disabled='true']) {
+  --px-top: var(--px-hi);
+  --px-bottom: var(--px-lo);
+}
+
+/* 4. The Home (a first visit), like the start screen of a game: the title,
+   the claim and a menu over the lake (src/kit/landscape.ts), and who made it
+   at the foot of the page.
+
+   One number gives every size: --u, the height of the title / 16. It follows
+   the smaller side of the window, so the same picture fits every window.
+     title 16u, claim 5u, button text 3u, foot 1.6u (never under 11px)
+     gaps  2u title-claim, 6u claim-menu, 3u between the buttons
+   The foot has its own row; the group is in the middle of the rest of the
+   page, so its middle is a little above the middle of the page. */
+.home:has(> .made-foot) {
+  --u: clamp(3.25px, min(1.2vw, 1.02vh), 10px);
+}
+.home.has-scene {
+  --scene-h: clamp(150px, 33%, 420px);
+  position: relative;
+  display: grid;
+  grid-template-rows: minmax(min-content, 1fr) auto;
+  min-height: 100%;
+  overflow: hidden;
+}
+/* Whole steps (the title grows by 4px): the pixels of the letters stay sharp. */
+@supports (width: round(down, 1px, 1px)) {
+  .home:has(> .made-foot) {
+    --u: round(down, clamp(3.25px, min(1.2vw, 1.02vh), 10px), 0.25px);
+  }
+}
+.home:has(> .home-start).has-scene {
+  height: auto;
+}
+.home.has-scene .home-start {
+  position: relative;
+  z-index: 1;
+  min-height: 0;
+  align-content: center;
+  padding-block: var(--u);
+}
+.landing {
+  display: grid;
+  justify-items: center;
+  width: 100%;
+  text-align: center;
+}
+/* The title and the claim: one colour, a dark pixel outline, and steps of
+   depth down and to the right. --tp is one pixel of the letters. */
+.landing-title,
+.landing-claim {
+  --tp: 0.045em;
+  --face: var(--ink);
+  --outline: #0a0b16;
+  --depth: color-mix(in srgb, var(--border-strong) 80%, var(--outline));
+  --depth-far: color-mix(in srgb, var(--border-strong) 45%, var(--outline));
+  --edge: var(--outline);
+  margin: 0;
+  color: var(--face);
+  font-family: var(--font-display);
+  font-weight: var(--display-weight);
+  letter-spacing: 0.01em;
+  text-shadow:
+    var(--tp) 0 0 var(--outline),
+    calc(var(--tp) * -1) 0 0 var(--outline),
+    0 var(--tp) 0 var(--outline),
+    0 calc(var(--tp) * -1) 0 var(--outline),
+    var(--tp) var(--tp) 0 var(--outline),
+    calc(var(--tp) * 2) calc(var(--tp) * 2) 0 var(--depth),
+    calc(var(--tp) * 3) calc(var(--tp) * 3) 0 var(--depth),
+    calc(var(--tp) * 4) calc(var(--tp) * 4) 0 var(--depth-far),
+    calc(var(--tp) * 5) calc(var(--tp) * 5) 0 var(--edge);
+}
+:root:not([data-theme='dark']) :is(.landing-title, .landing-claim) {
+  --outline: transparent;
+  --depth: var(--accent);
+  --depth-far: var(--accent-ledge);
+  --edge: color-mix(in srgb, var(--accent-ledge) 70%, var(--ink));
+}
+.landing-title {
+  font-size: calc(var(--u) * 16);
+  line-height: 1;
+}
+/* The claim is small: one step of depth, so the words stay easy to read. */
+.landing-claim {
+  margin-top: calc(var(--u) * 2);
+  font-size: max(20px, calc(var(--u) * 5));
+  line-height: 1.2;
+  text-wrap: balance;
+  text-shadow:
+    var(--tp) 0 0 var(--outline),
+    calc(var(--tp) * -1) 0 0 var(--outline),
+    0 calc(var(--tp) * -1) 0 var(--outline),
+    var(--tp) var(--tp) 0 var(--outline),
+    calc(var(--tp) * 2) calc(var(--tp) * 2) 0 var(--depth);
+}
+/* The last words stay together, so a second line is never one word. */
+.landing-claim span {
+  white-space: nowrap;
+}
+/* The menu. The arrow is at the chosen item: the one under the pointer, or
+   the one with the focus, or the first. */
+.landing-menu {
+  display: grid;
+  gap: max(14px, calc(var(--u) * 3));
+  width: min(100% - 80px, max(250px, var(--u) * 54));
+  margin-top: max(20px, calc(var(--u) * 6));
+}
+.landing-item {
+  position: relative;
+  display: grid;
+}
+.landing-item::before {
+  content: '';
+  --a: var(--px);
+  position: absolute;
+  top: 50%;
+  right: calc(100% + var(--a) * 4);
+  width: calc(var(--a) * 5);
+  height: calc(var(--a) * 9);
+  margin-top: calc(var(--a) * -4.5);
+  background: var(--accent);
+  clip-path: polygon(0 0, 20% 0, 20% calc(var(--a) * 1), 40% calc(var(--a) * 1), 40% calc(var(--a) * 2), 60% calc(var(--a) * 2), 60% calc(var(--a) * 3), 80% calc(var(--a) * 3), 80% calc(var(--a) * 4), 100% calc(var(--a) * 4), 100% calc(var(--a) * 5), 80% calc(var(--a) * 5), 80% calc(var(--a) * 6), 60% calc(var(--a) * 6), 60% calc(var(--a) * 7), 40% calc(var(--a) * 7), 40% calc(var(--a) * 8), 20% calc(var(--a) * 8), 20% calc(var(--a) * 9), 0 calc(var(--a) * 9));
+  opacity: 0;
+  transform: translateX(calc(var(--a) * -2));
+  transition:
+    opacity var(--dur-2) var(--ease),
+    transform var(--dur-2) var(--ease);
+}
+:root:not([data-theme='dark']) .landing-item::before {
+  background: var(--ink);
+}
+.landing-menu:not(:has(.btn:hover)) .landing-item:has(.btn:focus)::before,
+.landing-menu:not(:has(.btn:hover, .btn:focus)) .landing-item:first-child::before,
+.landing-item:has(.btn:hover)::before {
+  opacity: 1;
+  transform: none;
+}
+:root .landing-menu .btn {
+  --n: var(--px);
+  justify-content: center;
+  min-height: max(46px, calc(var(--u) * 8));
+  padding: 0 calc(var(--u) * 3);
+  border-color: var(--border-strong);
+  box-shadow:
+    inset 0 var(--n) 0 0 var(--px-top),
+    inset 0 calc(var(--n) * -2) 0 0 var(--px-bottom) !important;
+  background: color-mix(in srgb, var(--paper-2) 92%, transparent);
+  color: var(--ink);
+  font-size: max(16px, calc(var(--u) * 3));
+}
+:root .landing-menu .btn-label {
+  white-space: nowrap;
+}
+:root .landing-menu .btn-primary {
+  border-color: var(--accent-ledge);
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+:root .landing-menu .btn:hover {
+  border-color: var(--ink-3);
+  background: var(--paper-3);
+}
+:root .landing-menu .btn-primary:hover {
+  border-color: var(--accent-ledge);
+  background: var(--accent-hover);
+}
+:root .landing-menu .btn:active {
+  box-shadow:
+    inset 0 calc(var(--n) * 2) 0 0 var(--px-top),
+    inset 0 calc(var(--n) * -1) 0 0 var(--px-bottom) !important;
+}
+:root .landing-menu .btn:active > * {
+  translate: 0 2px;
+}
+:root .landing-menu .btn:focus-visible {
+  border-color: var(--info);
+}
+/* Who made it: a small box with room on every side. On the start screen it
+   has its own row; with progress (the Today page) it is in the room that the
+   page keeps at its end for the land, so it moves nothing. */
+.made-foot {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  justify-content: center;
+  padding: max(12px, calc(var(--u) * 2));
+}
+.home:not(.has-scene):has(> .made-foot) {
+  display: grid;
+  grid-template: minmax(100%, auto) / minmax(0, 1fr);
+  height: auto;
+  min-height: 100%;
+}
+.home:not(.has-scene):has(> .made-foot) > * {
+  grid-area: 1 / 1;
+  width: 100%;
+}
+.home:not(.has-scene) > .made-foot {
+  align-self: end;
+  pointer-events: none;
+}
+.made-by {
+  --n: var(--px-s) !important;
+  margin: 0;
+  padding: 0.5em 0.9em 0.6em;
+  background: var(--paper-2);
+  color: var(--ink-2);
+  font: 400 max(11px, calc(var(--u) * 1.6)) / 1 var(--font-tiny);
+  letter-spacing: 0.04em;
+}
+/* The entrance: the title, the claim, then the menu rise and fade in. */
+.landing > * {
+  animation: zp-rise 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.landing > .landing-claim {
+  animation-delay: 0.1s;
+}
+.landing > .landing-menu {
+  animation-delay: 0.18s;
+}
+:root[data-motion='reduced'] .landing > *,
+:root[data-motion='reduced'] .landing-item::before {
+  animation: none;
+  transition: none;
+}
+
+/* 5. The sidebar: the same frame and corners as every box. */
+@media (min-width: 721px) {
+  .side::before {
+    border: var(--px) solid var(--px-line);
+    box-shadow:
+      inset 0 var(--px) 0 0 var(--px-hi),
+      inset 0 calc(var(--px) * -1) 0 0 var(--px-lo);
+    clip-path: var(--px-corners);
+    content: none;
+  }
+}
+:root .btn.btn-primary:is(:disabled, [aria-disabled='true']) {
+  --px-top: transparent;
+  --px-bottom: transparent;
+}

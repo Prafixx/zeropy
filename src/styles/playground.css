@@ -1,0 +1,52 @@
+/* ==========================================================================
+   Playground: a workbench of its own, raised off the sky. One panel holds
+   the editor, the output and the picture; each part has its own surface:
+   the editor dark, the output a paper slip, the picture a dotted board.
+   ========================================================================== */
+.playground .split-visual {
+  padding: var(--s-5);
+  border: 2px solid var(--border-strong);
+  border-radius: 8px;
+  background: var(--paper-2);
+  box-shadow:
+    0 6px 0 var(--ledge),
+    0 18px 40px rgb(0 0 0 / 0.35);
+}
+:root[data-theme='dark'] .playground .split-visual {
+  text-shadow: none;
+}
+.playground .bench-frame {
+  border: 2px solid var(--border-strong);
+}
+.playground .out {
+  border: 2px solid var(--border);
+  background: var(--paper-3);
+}
+.playground .stage-frame,
+.playground .stage2d,
+.playground .stage {
+  background:
+    radial-gradient(circle, var(--dot) 1px, transparent 1.4px) 0 0 / 22px 22px,
+    var(--paper-1);
+}
+.playground .legend {
+  padding: var(--s-2) var(--s-3);
+  border-radius: 4px;
+  background: var(--paper-3);
+}
+
+/* ==========================================================================
+   Lessons and practice sessions: the sky and the land behind dim a little,
+   so the exercise stands out. One knob: --lesson-dim (0 = no dimming).
+   ========================================================================== */
+.sky,
+.horizon {
+  transition: opacity var(--dur-3) var(--ease);
+}
+.in-lesson .sky,
+.in-lesson .horizon {
+  opacity: calc(1 - var(--lesson-dim));
+}
+.in-lesson .horizon.hz-lesson {
+  opacity: calc(0.8 * (1 - var(--lesson-dim)));
+}

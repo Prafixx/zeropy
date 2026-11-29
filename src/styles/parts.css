@@ -1,0 +1,292 @@
+/* ---------- Cheat sheet ---------- */
+.sheet {
+  max-width: var(--wrap);
+}
+.sheet > .lead {
+  margin-top: 10px;
+}
+.sheet-search-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 22px;
+  padding: 0 14px;
+  border: var(--line);
+  background: var(--paper-2);
+  box-shadow: var(--shadow-s);
+  max-width: min(560px, 100%);
+  color: var(--ink-2);
+}
+.sheet-search {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  padding: 13px 0;
+  font: 400 18px/1.3 var(--font-body);
+  color: var(--ink);
+  outline: none;
+}
+.sheet-search-row:focus-within {
+  outline: 2px solid var(--info);
+  outline-offset: 2px;
+}
+.sheet-count {
+  margin-top: 10px;
+}
+.sheet-empty {
+  margin-top: 26px;
+  font-size: 18px;
+}
+.sheet-title {
+  display: grid;
+  gap: 2px;
+  font: var(--display-weight) 24px/1.1 var(--font-display);
+  margin-bottom: 14px;
+}
+.bar-title {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font: 600 var(--text-base) / 1.15 var(--font-body);
+  white-space: nowrap;
+}
+.rail {
+  flex: 1;
+  display: flex;
+  gap: 3px;
+  align-items: center;
+  max-width: 640px;
+  margin: 0 auto;
+}
+.rail-seg {
+  flex: 1;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+}
+/* A thin bar per step: open, done (success), now (accent), not yet (line). */
+.rail-seg i {
+  width: 100%;
+  background: var(--paper-4);
+  transition: background var(--dur-3) var(--ease);
+}
+.rail-seg:hover:not(:disabled) i {
+  background: var(--border-strong);
+}
+.rail-seg:disabled {
+  cursor: default;
+}
+.rail-seg:disabled i {
+  background: var(--paper-3);
+}
+.rail-seg.is-done i {
+  background: var(--success);
+}
+.rail-seg.is-now i {
+  background: var(--accent);
+}
+.menu-wrap {
+  position: relative;
+}
+.menu {
+  position: absolute;
+  right: 0;
+  top: calc(100% + var(--s-2));
+  width: 320px;
+  max-height: calc(100dvh - 90px - var(--titlebar-h));
+  overflow-y: auto;
+  z-index: 50;
+  background: var(--paper-2);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-float);
+  padding: var(--s-2) var(--s-4) var(--s-4);
+  font-size: var(--text-m);
+  transform-origin: top right;
+  animation: menu-in var(--dur-3) var(--ease);
+}
+@keyframes menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
+}
+.menu-group {
+  padding: 10px 0;
+}
+.menu-group + .menu-group,
+.menu-note-info + .menu-group {
+  border-top: 1px solid var(--border);
+}
+.menu-group legend {
+  float: left;
+  width: 100%;
+  font: 600 var(--text-m) / 1.3 var(--font-body);
+  color: var(--ink);
+  margin-bottom: 6px;
+}
+/* The label floats, so a fieldset does not cut its border: what follows clears it. */
+.menu-group > :not(legend) {
+  clear: both;
+}
+/* One row of segments; the chosen one is a raised chip. */
+.segmented {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 2px;
+  padding: 3px;
+  background: var(--paper-3);
+  border: 1px solid var(--border);
+}
+.segment {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 30px;
+  padding: 0 var(--s-2);
+  font-weight: 600;
+  font-size: var(--text-m);
+  color: var(--ink-2);
+  cursor: pointer;
+  transition:
+    background var(--dur-2) var(--ease),
+    color var(--dur-2) var(--ease);
+}
+.segment:hover {
+  color: var(--ink);
+}
+.segment:has(input:checked) {
+  background: var(--paper-2);
+  color: var(--ink);
+  box-shadow: 0 1px 2px rgb(29 28 38 / 0.12);
+}
+:root[data-theme='dark'] .segment:has(input:checked) {
+  background: var(--paper-4);
+}
+.segment:has(input:focus-visible) {
+  outline: 2px solid var(--info);
+  outline-offset: 1px;
+}
+.menu-note {
+  margin-top: var(--s-2);
+  font-size: var(--text-s);
+  color: var(--ink-3);
+}
+.menu-note-info {
+  margin: 0 0 var(--s-1);
+  padding: var(--s-2) var(--s-3);
+  background: var(--paper-3);
+  color: var(--ink-2);
+}
+.menu-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+}
+.menu-actions .btn {
+  flex: 1;
+  white-space: nowrap;
+}
+.menu-version {
+  margin-bottom: var(--s-2);
+  font: 600 var(--text-s) / 1.3 var(--font-body);
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+}
+.menu-reset {
+  margin-top: var(--s-2);
+  margin-left: calc(-1 * var(--s-3));
+  color: var(--danger);
+}
+.menu-reset:hover:not(:disabled) {
+  background: var(--danger-subtle);
+  color: var(--danger);
+}
+
+/* ---------- Empty states (ui.ts emptyState) ---------- */
+.empty-state {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  gap: var(--s-3);
+  border-top: 1px solid var(--border);
+}
+.empty-icon {
+  display: grid;
+  place-items: center;
+  color: var(--ink-3);
+  margin-bottom: var(--s-1);
+}
+.empty-title {
+  font: var(--display-weight) var(--text-xl) / 1.25 var(--font-display);
+}
+.empty-text {
+  max-width: 46ch;
+  color: var(--ink-2);
+}
+.empty-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--s-2);
+  margin-top: var(--s-3);
+}
+
+/* ---------- Dialogs (dialog.ts) ---------- */
+.zp-dialog {
+  width: min(440px, calc(100vw - 32px));
+  padding: var(--s-6);
+  border: 1px solid var(--border);
+  background: var(--paper-2);
+  color: var(--ink);
+  box-shadow: var(--shadow-float);
+  opacity: 0;
+  transform: translateY(8px) scale(0.98);
+  transition:
+    opacity var(--dur-3) var(--ease),
+    transform var(--dur-3) var(--ease);
+}
+.zp-dialog.is-open {
+  opacity: 1;
+  transform: none;
+}
+.zp-dialog::backdrop {
+  background: rgb(22 22 29 / 0);
+  transition: background var(--dur-3) var(--ease);
+}
+.zp-dialog.is-open::backdrop {
+  background: rgb(22 22 29 / 0.45);
+}
+.zp-dialog-title {
+  font: var(--display-weight) var(--text-xl) / 1.25 var(--font-display);
+  letter-spacing: -0.01em;
+}
+.zp-dialog-body {
+  margin-top: var(--s-3);
+  color: var(--ink-2);
+  font-size: var(--text-base);
+  line-height: 1.55;
+}
+.zp-dialog-body > * + * {
+  margin-top: var(--s-2);
+}
+.zp-dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--s-2);
+  margin-top: var(--s-6);
+}
+.btn-danger {
+  background: var(--danger);
+  border-color: var(--danger);
+  color: var(--paper-2);
+}
+.btn-danger:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--danger) 88%, var(--ink));
+  border-color: transparent;
+}

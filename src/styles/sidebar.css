@@ -1,0 +1,416 @@
+/* ==========================================================================
+   The sidebar (chosen 26 November 2026): a framed pixel window over the
+   sky. The name sits on an amber plate, like the label of a cartridge.
+   ========================================================================== */
+.brand-mark svg {
+  width: 100%;
+  height: 100%;
+}
+.side .brand-sub {
+  display: block;
+  font: 400 9px / 1 var(--font-tiny);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.side .side-link {
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: 15px;
+  white-space: nowrap;
+  position: relative;
+}
+/* The frame is drawn on a layer behind the sidebar, not on the sidebar
+   itself: a clip-path on the sidebar would also cut off the Settings menu,
+   which opens beside it (it did in 1.8.0 and 1.8.1). */
+@media (min-width: 721px) {
+  .side {
+    position: relative;
+    z-index: 2; /* above the page: the Settings menu opens over it */
+    isolation: isolate;
+    border: 0;
+    background: none;
+  }
+  .side::before {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: color-mix(in srgb, var(--paper-2) 90%, transparent);
+    pointer-events: none;
+  }
+}
+@media (min-width: 1081px) {
+  .side {
+    margin: var(--s-3) 0 var(--s-3) var(--s-3);
+    padding: var(--s-4);
+  }
+  .side::before {
+    clip-path: var(--px-corners);
+  }
+  .side-brand {
+    padding: 0;
+  }
+  .side .brand {
+    display: flex;
+    padding: 10px 12px 8px;
+    background: var(--accent);
+    color: var(--accent-ink);
+    border-bottom: 4px solid var(--accent-ledge);
+    clip-path: var(--px-corners);
+  }
+  .side .brand-mark {
+    width: 36px;
+    height: 36px;
+  }
+  .side .brand-name {
+    font-size: 24px;
+  }
+  .side .brand-sub {
+    color: var(--accent-ink);
+    opacity: 0.7;
+  }
+}
+@media (max-width: 1080px) and (min-width: 721px) {
+  .side-brand .brand-text {
+    display: none;
+  }
+}
+.side .side-link.is-current {
+  font-weight: 500;
+}
+
+/* The current place: a cartridge in its slot. A dark slot with an amber
+   frame, amber words, and a small light at the end that glows slowly. */
+:root .side .side-link.is-current {
+  background: var(--paper-1);
+  color: var(--accent-text);
+  box-shadow:
+    inset 0 0 0 2px var(--accent),
+    inset 0 -5px 0 var(--accent-ledge);
+  clip-path: var(--px-corners);
+}
+:root .side .side-link.is-current > .icon {
+  color: var(--accent-text);
+}
+:root .side .side-link.is-current::after {
+  content: '';
+  position: absolute;
+  right: 12px;
+  top: calc(50% - 4px);
+  width: 6px;
+  height: 6px;
+  background: var(--accent);
+  animation: zp-led 2.4s steps(4) infinite;
+}
+@media (max-width: 1080px) and (min-width: 721px) {
+  :root .side .side-link.is-current::after {
+    display: none;
+  }
+}
+@keyframes zp-led {
+  50% {
+    opacity: 0.25;
+  }
+}
+
+.sky-figure.is-2 {
+  animation-delay: -23s;
+}
+.sky-figure.is-4 {
+  animation-delay: -18s;
+}
+
+/* ---------- Text over the sky ----------
+   Text with no box behind it sits on the stars. A soft halo in the color of
+   the page keeps each letter clear of them. Boxes, buttons and code have
+   their own background, so they do not need it. */
+:root[data-theme='dark'] .app-page,
+:root[data-theme='dark'] .player-main,
+:root[data-theme='dark'] .side {
+  text-shadow:
+    0 0 3px var(--paper-1),
+    0 0 8px var(--paper-1);
+}
+:root[data-theme='dark'] :is(.menu, .btn, .nav-count, .know-badge, .code, .cm-editor, .stage, .stage2d, .out, .gw, .term-frame, .bench-frame, .traceback, .side .brand, .side .side-link.is-current, input, textarea, select) {
+  text-shadow: none;
+}
+
+/* Dark theme: the code slab is close to the night of the page, so code that
+   stands on its own gets a thin frame. */
+:root[data-theme='dark'] .code,
+:root[data-theme='dark'] .traceback,
+:root[data-theme='dark'] .term-frame {
+  box-shadow: inset 0 0 0 2px var(--border);
+}
+
+/* A step of one column (predict, questions, quiz, review) sits in the
+   middle of the screen with its title, not on the left with an empty half. */
+.player-main:not(.is-page):has(> .step-body > .single) > * {
+  max-width: 760px;
+}
+.player-main:not(.is-page):has(> .step-body > .single:has(.trace-grid)) > * {
+  max-width: 980px;
+}
+
+/* Phone: the question of a "see it" step stays short, so the picture shows
+   without much scrolling; and the picture comes right after the code. */
+@media (max-width: 560px) {
+  .split-text > h1.display {
+    font-size: 22px;
+    line-height: 1.25;
+  }
+  .step-title {
+    font-size: 23px;
+  }
+}
+
+/* A short window: the sidebar fits without scrolling (Settings stays in view). */
+@media (min-width: 721px) and (max-height: 660px) {
+  .side {
+    gap: var(--s-4);
+  }
+  .side .side-link {
+    height: 34px;
+  }
+}
+
+/* The scene: mountains and hills in the colors of the night, and the lake. */
+.scene {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 0;
+  height: var(--scene-h);
+  pointer-events: none;
+}
+.scene-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.s-back {
+  fill: var(--scene-back);
+}
+.s-backRim {
+  fill: color-mix(in srgb, var(--scene-rim) 60%, var(--scene-back));
+}
+.s-mid,
+.s-trees {
+  fill: var(--scene-mid);
+}
+.s-midShade {
+  fill: var(--scene-front);
+  opacity: 0.6;
+}
+.s-bank {
+  fill: var(--scene-front);
+}
+.s-bankRim,
+.s-grass {
+  fill: var(--scene-rim);
+}
+.s-water {
+  fill: color-mix(in srgb, var(--scene-front) 72%, var(--scene-mid));
+}
+.s-edge {
+  fill: color-mix(in srgb, var(--scene-rim) 45%, var(--scene-front));
+}
+/* Wave crests: two layers that sway the opposite way, smoothly (a sine:
+   ease-in-out, there and back), with a transform only, on the GPU. */
+.scene-waves {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  will-change: transform;
+  animation: zp-sway 5.6s ease-in-out infinite alternate;
+}
+.scene-waves-b {
+  animation-delay: -2.8s;
+  animation-direction: alternate-reverse;
+}
+@keyframes zp-sway {
+  from {
+    transform: translate3d(-7px, 0, 0);
+  }
+  to {
+    transform: translate3d(7px, 0, 0);
+  }
+}
+.s-wave {
+  fill: color-mix(in srgb, var(--ink-3) 40%, var(--scene-rim));
+  opacity: 0.45;
+}
+.s-rBack {
+  fill: var(--scene-back);
+}
+.s-rMid,
+.s-rTrees {
+  fill: color-mix(in srgb, var(--scene-mid) 60%, var(--scene-back));
+}
+.s-rStars {
+  fill: var(--star-w);
+  opacity: 0.5;
+}
+/* Short lines of light that come and go on the water. */
+.sc-ripple {
+  position: absolute;
+  height: 4px;
+  background: color-mix(in srgb, var(--ink-3) 70%, var(--scene-rim));
+  opacity: 0;
+  animation: zp-ripple 6s ease-in-out infinite;
+}
+@keyframes zp-ripple {
+  0%,
+  100% {
+    opacity: 0;
+    translate: -6px 0;
+  }
+  50% {
+    opacity: 0.8;
+    translate: 6px 0;
+  }
+}
+/* The sailboat drifts across the lake in about three minutes; its
+   reflection (the same boat, upside down, dim) rocks with it. */
+.sc-boat,
+.sc-bird {
+  position: absolute;
+  left: 0;
+  visibility: hidden;
+  will-change: transform;
+}
+.sc-boat.is-on,
+.sc-bird.is-on {
+  visibility: visible;
+}
+/* Going to the left: the same drawing, the other way round. */
+.sc-boat.is-left,
+.sc-bird.is-left {
+  scale: -1 1;
+}
+.sc-boat svg {
+  display: block;
+}
+.sc-boat-up {
+  animation: zp-rock 2.4s ease-in-out infinite alternate;
+}
+.sc-boat-down {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  /* Flipped around its own middle: it stays under the boat, in the water.
+     (Around its top edge it turned up over the boat: a grey box behind it.) */
+  scale: 1 -0.8;
+  transform-origin: 50% 50%;
+  opacity: 0.35;
+  -webkit-mask: repeating-linear-gradient(transparent 0 4px, #000 4px 12px);
+  mask: repeating-linear-gradient(transparent 0 4px, #000 4px 12px);
+  animation: zp-rock 2.4s ease-in-out infinite alternate-reverse;
+}
+@keyframes zp-rock {
+  50% {
+    translate: 0 2px;
+  }
+}
+.bt-mast,
+.bt-dark {
+  fill: var(--scene-front);
+}
+.bt-flag {
+  fill: var(--accent);
+}
+.bt-sail {
+  fill: var(--code-text);
+}
+.bt-sail2 {
+  fill: color-mix(in srgb, var(--code-text) 75%, var(--scene-rim));
+}
+.bt-hull {
+  fill: var(--kraft);
+}
+/* The fish: out of the water in a small arc, then a ring that grows. */
+.sc-fish,
+.sc-ring {
+  position: absolute;
+  opacity: 0;
+}
+.sc-fish svg {
+  display: block;
+}
+.fs-body {
+  fill: var(--accent);
+}
+.fs-eye {
+  fill: var(--scene-front);
+}
+/* Birds: two frames that take turns (the wings up, then down). */
+.sc-bird svg {
+  display: block;
+}
+.sc-bird .bd + .bd {
+  position: absolute;
+  inset: 0;
+  animation-delay: -0.25s;
+}
+.sc-bird .bd {
+  animation: zp-flap 0.5s steps(1) infinite;
+}
+@keyframes zp-flap {
+  50% {
+    opacity: 0;
+  }
+}
+.bd-body {
+  fill: color-mix(in srgb, var(--ink-3) 80%, var(--scene-back));
+}
+.sc-fish.is-on {
+  animation: zp-jump 1.1s steps(8) forwards;
+}
+@keyframes zp-jump {
+  0% {
+    opacity: 1;
+    translate: 0 0;
+    rotate: -50deg;
+  }
+  50% {
+    translate: 20px -38px;
+    rotate: 0deg;
+  }
+  95% {
+    opacity: 1;
+    translate: 40px 0;
+    rotate: 50deg;
+  }
+  100% {
+    opacity: 0;
+    translate: 40px 6px;
+  }
+}
+.sc-ring {
+  width: 60px;
+  height: 14px;
+  margin-left: 8px;
+  border: 2px solid var(--scene-rim);
+  border-radius: 50%;
+}
+.sc-ring.is-on {
+  animation: zp-ring 1.8s ease-out 0.9s forwards;
+}
+@keyframes zp-ring {
+  0% {
+    opacity: 0.9;
+    scale: 0.3;
+  }
+  100% {
+    opacity: 0;
+    scale: 1.8;
+  }
+}
+:root[data-motion='reduced'] .scene *,
+:root[data-motion='reduced'] .scene {
+  animation: none !important;
+}

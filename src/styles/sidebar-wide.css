@@ -1,0 +1,141 @@
+/* ==========================================================================
+   The sidebar on wide windows: a rail of icons that opens under the pointer
+   as an overlay; the pin on its edge keeps it open. The app always starts
+   folded. The page keeps a safe zone on the left as wide as the open menu,
+   so opening it moves nothing and covers no text. (Narrower windows: the
+   rail of icons only, the labels as tooltips: there is no room to open it
+   without covering the page.)
+   ========================================================================== */
+.side-pin {
+  display: none;
+}
+@media (min-width: 1081px) {
+  .app {
+    position: relative;
+    grid-template-columns: calc(var(--rail-w) + var(--side-gap)) minmax(0, 1fr);
+  }
+  .side {
+    z-index: 30;
+    width: var(--rail-w);
+    padding-top: var(--s-3);
+  }
+  .app.is-open .side {
+    width: var(--side-w);
+  }
+  /* The safe zone: the page starts where the open menu ends. */
+  .app-page > .player > .player-main,
+  .app-page > .home > .home-main {
+    padding-left: calc(var(--side-w) - var(--rail-w) + var(--s-6));
+    padding-right: calc(var(--side-w) - var(--rail-w) + var(--s-6));
+  }
+  /* Folded: every icon on the middle line of the rail. */
+  .app:not(.is-open) .side {
+    padding-inline: var(--s-2);
+  }
+  .app:not(.is-open) .side-brand .brand-text,
+  .app:not(.is-open) .side-label,
+  .app:not(.is-open) .side-heading,
+  .app:not(.is-open) .side .brand-sub {
+    display: none;
+  }
+  .app:not(.is-open) .side-brand {
+    display: flex;
+    justify-content: center;
+  }
+  .app:not(.is-open) .side .brand {
+    justify-content: center;
+    width: 52px;
+    padding: 8px 0;
+  }
+  .app:not(.is-open) .side-nav,
+  .app:not(.is-open) .side-foot {
+    justify-items: center;
+  }
+  .app:not(.is-open) .side .side-link {
+    justify-content: center;
+    width: 52px;
+    padding: 0;
+    gap: 0;
+  }
+  .app:not(.is-open) .side .side-link.is-current::after {
+    display: none;
+  }
+  .app:not(.is-open) .side-link .nav-count {
+    position: absolute;
+    top: 3px;
+    right: 2px;
+    min-width: 18px;
+    height: 16px;
+    padding: 0 4px;
+    font-size: 11px;
+    line-height: 16px;
+  }
+  .side .side-link {
+    overflow: hidden;
+  }
+  .menu-side {
+    left: calc(var(--side-w) + var(--side-gap) + var(--s-3));
+  }
+  /* The pin: a small tab on the edge of the menu, in the middle of its
+     height; three pixels in a row, amber when the menu is pinned. */
+  .side-pin {
+    position: absolute;
+    z-index: 31;
+    top: 50%;
+    display: grid;
+    grid-auto-flow: row;
+    place-content: center;
+    gap: 3px;
+    width: 14px;
+    height: 56px;
+    margin-top: -28px;
+    padding: 0;
+    border: 2px solid var(--border-strong);
+    border-left: 0;
+    background: var(--paper-2);
+    cursor: pointer;
+  }
+  .side-pin i {
+    width: 4px;
+    height: 4px;
+    background: var(--ink-3);
+  }
+  .side-pin:hover i {
+    background: var(--ink);
+  }
+  .app.is-pinned .side-pin {
+    border-color: var(--accent-ledge);
+    background: var(--accent);
+  }
+  .app.is-pinned .side-pin i {
+    background: var(--accent-ink);
+  }
+  .side-pin:focus-visible {
+    outline: 2px solid var(--info);
+    outline-offset: 2px;
+  }
+}
+:root[data-motion='reduced'] .side,
+:root[data-motion='reduced'] .side-pin {
+  transition: none;
+}
+.side-foot {
+  display: grid;
+  gap: 2px;
+}
+/* Cheat sheet: four, three, two or one column, by the room there is. */
+@container (max-width: 980px) {
+  .sheet .zp-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@container (max-width: 720px) {
+  .sheet .zp-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@container (max-width: 460px) {
+  .sheet .zp-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
