@@ -187,7 +187,7 @@ export function mountPractice(root: HTMLElement, which?: string, rest: string[] 
     back.querySelector('.btn-label')!.textContent = 'My knowledge';
   }
   if (more) {
-    back.setAttribute('href', rest[1] ? '#/mistakes' : '#/');
+    back.setAttribute('href', rest[1] ? '#/mistakes' : '#/course');
     back.querySelector('.btn-label')!.textContent = rest[1] ? 'My mistakes' : 'The course';
   }
 

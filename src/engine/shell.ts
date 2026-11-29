@@ -5,7 +5,7 @@ import { brand, settingsButton } from './settings-menu';
 import { dueCards, mistakes, onProgress } from './store';
 import { h, icon } from './ui';
 
-export type Place = 'course' | 'review' | 'practice' | 'mistakes' | 'knowledge' | 'playground' | 'cheatsheet' | 'next';
+export type Place = 'home' | 'course' | 'review' | 'practice' | 'mistakes' | 'knowledge' | 'playground' | 'cheatsheet' | 'next';
 
 interface Item {
   id: Place;
@@ -17,11 +17,12 @@ interface Item {
 }
 
 const LEARN: Item[] = [
-  { id: 'course', label: 'Course', icon: 'home', href: '#/', tab: true },
+  { id: 'home', label: 'Home', icon: 'home', href: '#/', tab: true },
+  { id: 'course', label: 'Course', icon: 'stairs', href: '#/course', tab: true },
   { id: 'review', label: 'Review', icon: 'loop', href: '#/review', tab: true },
   { id: 'practice', label: 'Practice', icon: 'mix', href: '#/practice', tab: true },
   { id: 'mistakes', label: 'Mistakes', icon: 'target', href: '#/mistakes' },
-  { id: 'knowledge', label: 'Knowledge', icon: 'bars', href: '#/knowledge', tab: true },
+  { id: 'knowledge', label: 'Knowledge', icon: 'bars', href: '#/knowledge' },
 ];
 const TOOLS: Item[] = [
   { id: 'playground', label: 'Playground', icon: 'code', href: '#/playground' },

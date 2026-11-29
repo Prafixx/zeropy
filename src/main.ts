@@ -86,6 +86,7 @@ function open(): void {
   const page = shell.page;
   // Each tab is its own place in the land at the foot of the page.
   const LAND: Record<Place, HorizonPlace> = {
+    home: 'course',
     course: 'course',
     review: 'review',
     practice: 'practice',
@@ -122,8 +123,9 @@ function open(): void {
     unmount = mountCheatSheet(page);
     at('cheatsheet');
   } else {
-    unmount = mountHome(page, parts[0] === 'course' ? 'course' : 'start');
-    at('course');
+    const map = parts[0] === 'course';
+    unmount = mountHome(page, map ? 'course' : 'start');
+    at(map ? 'course' : 'home');
   }
 }
 

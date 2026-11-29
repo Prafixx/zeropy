@@ -154,7 +154,7 @@ export function mountLesson(root: HTMLElement, lessonId: string, startStep?: num
     h(
       'header',
       { class: 'bar' },
-      h('a', { class: 'icon-btn focus-close', href: '#/', 'aria-label': 'Close the lesson', title: 'Back to the course' }, icon('close', 20)),
+      h('a', { class: 'icon-btn focus-close', href: '#/', 'aria-label': 'Close the lesson', title: 'Back to Home' }, icon('close', 20)),
       h('div', { class: 'bar-title', title: lessonLabel(lesson) }, lesson.title),
       rail,
       counter,
@@ -317,7 +317,7 @@ export function mountLesson(root: HTMLElement, lessonId: string, startStep?: num
     // After the last lesson, the next screen is the path after the course.
     const last = lesson.id === lastCourseLesson();
     if (last) setPrimary('What comes next', true, () => (window.location.hash = '#/next'));
-    else setPrimary('Back to the course', true, () => (window.location.hash = '#/'));
+    else setPrimary('Back to the course', true, () => (window.location.hash = '#/course'));
     place(el.querySelectorAll('[data-enter]'), 0.25);
     stamp(mark).eventCallback('onComplete', () => confetti(mark, 14));
   }
