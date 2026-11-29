@@ -5633,60 +5633,6 @@ code {
   }
 }
 
-/* ==========================================================================
-   The landing (a first visit), like the title screen of a game: the claim
-   and two big buttons in the middle of the sky, the pixel scene of the lake
-   at the foot of the page (src/kit/landscape.ts).
-   ========================================================================== */
-.home.has-scene {
-  --scene-h: clamp(250px, 50%, 480px);
-  position: relative;
-  overflow: hidden;
-}
-/* The claim and the buttons sit in the middle of the open sky: from the
-   top of the page to the tops of the mountains (the top 17% of the scene is
-   still sky). */
-.home.has-scene .home-start {
-  position: relative;
-  z-index: 1;
-  min-height: 0;
-  height: calc(100% - var(--scene-h) * 0.83);
-  align-content: center;
-  padding-block: var(--s-6);
-}
-.landing {
-  --claim: 66px;
-  display: grid;
-  justify-items: center;
-  gap: var(--s-10);
-  width: 100%;
-  text-align: center;
-}
-.landing-claim {
-  margin: 0;
-  font: var(--display-weight) var(--claim) / 1.1 var(--font-display);
-  letter-spacing: -0.02em;
-  text-wrap: balance;
-}
-.landing-claim em {
-  font-style: normal;
-  color: var(--accent-text);
-}
-.landing-actions {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: var(--s-5);
-}
-.landing .btn-big {
-  min-height: 66px;
-  padding: 0 var(--s-10);
-  font-size: 21px;
-}
-.landing .btn-label {
-  white-space: nowrap;
-}
-
 /* The scene: mountains and hills in the colors of the night, and the lake. */
 .scene {
   position: absolute;
@@ -5926,35 +5872,6 @@ code {
 :root[data-motion='reduced'] .scene *,
 :root[data-motion='reduced'] .scene {
   animation: none !important;
-}
-
-@media (min-width: 1280px) and (min-height: 720px) {
-  .landing {
-    --claim: 84px;
-    gap: var(--s-12);
-  }
-  .landing .btn-big {
-    min-height: 72px;
-    font-size: 23px;
-  }
-}
-@media (max-width: 560px) {
-  .landing {
-    --claim: 36px;
-    gap: var(--s-8);
-  }
-  .landing-actions {
-    flex-direction: column;
-    align-items: stretch;
-    width: 100%;
-  }
-  .landing .btn-big {
-    min-height: 56px;
-    font-size: 17px;
-  }
-  .home.has-scene {
-    --scene-h: 32%;
-  }
 }
 
 /* ==========================================================================
@@ -7306,89 +7223,11 @@ code {
   display: none;
 }
 
-/* ==========================================================================
-   The landing: two buttons with a clear order. The first: amber on its
-   ledge, it rises a little under the pointer and presses down on a click.
-   The second: a framed glass panel of the night. Focus: a blue ring.
-   The title: a soft light from the top of the letters, an entrance that
-   rises and fades in, and "today." that floats very slowly.
-   ========================================================================== */
-.landing .btn-big {
-  border-radius: 6px;
-  transition:
-    transform var(--dur-2) var(--ease),
-    box-shadow var(--dur-2) var(--ease),
-    background var(--dur-2) var(--ease),
-    border-color var(--dur-2) var(--ease);
-}
-.landing .btn-primary .icon {
-  transition: translate var(--dur-2) var(--ease);
-}
-.landing .btn-primary:hover .icon {
-  translate: 3px 0;
-}
-.landing .btn-plain,
-.landing .btn:not(.btn-primary) {
-  border-color: var(--border-strong);
-  background: color-mix(in srgb, var(--paper-2) 75%, transparent);
-  color: var(--ink);
-}
-.landing .btn:not(.btn-primary):hover:not(:disabled) {
-  border-color: var(--ink-3);
-  background: color-mix(in srgb, var(--paper-3) 85%, transparent);
-}
-.landing .btn:focus-visible {
-  outline: 3px solid var(--info);
-  outline-offset: 4px;
-}
-.landing .btn:disabled,
-.landing .btn[aria-disabled='true'] {
-  transform: none;
-}
-/* The title: lit softly from above (a gradient inside the letters), on
-   each part apart, one light for each line. */
-.landing-lit {
-  background: linear-gradient(180deg, var(--ink) 35%, color-mix(in srgb, var(--ink) 78%, var(--ink-3)));
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  -webkit-box-decoration-break: clone;
-  box-decoration-break: clone;
-}
-.landing-claim em {
-  display: inline-block;
-  background: linear-gradient(180deg, color-mix(in srgb, var(--accent-text) 85%, #fff) 20%, var(--accent-text));
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  animation: zp-float 7s ease-in-out infinite;
-}
-@keyframes zp-float {
-  50% {
-    transform: translateY(-3px);
-  }
-}
-:root[data-theme='dark'] .landing-claim,
-:root[data-theme='dark'] .landing-lit,
-:root[data-theme='dark'] .landing-claim em {
-  text-shadow: none;
-}
-/* The entrance: the title, then the buttons, rise a little and fade in. */
-.landing > * {
-  animation: zp-rise 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both;
-}
-.landing > .landing-actions {
-  animation-delay: 0.18s;
-}
 @keyframes zp-rise {
   from {
     opacity: 0;
     transform: translateY(12px);
   }
-}
-:root[data-motion='reduced'] .landing > *,
-:root[data-motion='reduced'] .landing-claim em {
-  animation: none;
 }
 
 /* "See the course": the same index and panel, in the home frame. */
@@ -7599,8 +7438,7 @@ code {
 .step-title,
 .pane-title,
 .menu-title,
-.today-title,
-.landing-lit {
+.today-title {
   background: linear-gradient(180deg, var(--title-top) 8%, var(--ink) 50%, var(--title-low) 100%);
   /* The same light on every line of a long title. */
   background-size: 100% 1lh;
@@ -7625,15 +7463,10 @@ code {
 .menu-title {
   filter: drop-shadow(0 1px 0 var(--title-edge)) drop-shadow(0 0 10px var(--title-glow));
 }
-.landing-claim em {
-  text-shadow: none;
-  filter: drop-shadow(0 2px 0 var(--title-edge)) drop-shadow(0 0 16px color-mix(in srgb, var(--accent) 22%, transparent));
-}
 /* The pixel bar: a long amber block between two small ones. */
 .zp-page-head h1.display::after,
 .app-page .single > h1.display::after,
 .step-body.playground > h1::after,
-.landing-claim::after,
 .step-title::after,
 .menu-title::after {
   content: '';
@@ -7652,11 +7485,6 @@ code {
   --title-dot: color-mix(in srgb, var(--accent) 55%, transparent);
   transform-origin: 50% 50%;
   animation: zp-bar 640ms 140ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
-}
-.landing-claim::after {
-  width: 96px;
-  margin-top: 18px;
-  animation-delay: 420ms;
 }
 .step-title::after {
   width: 44px;
@@ -7794,17 +7622,6 @@ code {
   --halo: color-mix(in srgb, var(--info) 28%, transparent);
   background-image: linear-gradient(180deg, var(--hi), transparent 55%, var(--shade));
 }
-/* The landing: bigger steps, the same language. */
-:root .landing .btn-big {
-  --rest: 5px;
-}
-:root .landing .btn-big:hover:not(:disabled):not([aria-disabled='true']) {
-  --up: 2px;
-}
-:root .landing .btn:not(.btn-primary):hover:not(:disabled):not([aria-disabled='true']) {
-  --halo: color-mix(in srgb, var(--info) 34%, transparent);
-  background-image: linear-gradient(180deg, var(--hi), transparent 55%, var(--shade));
-}
 /* Icon buttons: the same light top edge. */
 .icon-btn {
   background-image: linear-gradient(180deg, rgb(255 255 255 / 0.05), transparent 60%);
@@ -7817,7 +7634,6 @@ code {
 :root[data-motion='reduced'] .zp-page-head h1.display::after,
 :root[data-motion='reduced'] .app-page .single > h1.display::after,
 :root[data-motion='reduced'] .step-body.playground > h1::after,
-:root[data-motion='reduced'] .landing-claim::after,
 :root[data-motion='reduced'] .step-title::after,
 :root[data-motion='reduced'] .menu-title::after {
   animation: none;
@@ -8023,153 +7839,6 @@ code {
   min-width: 0;
 }
 
-/* ==========================================================================
-   The landing (30 Nov 2026): only the claim and one joined pair of
-   buttons, both in hard pixel 3D. The letters have a dark pixel outline
-   and a stepped depth down and to the right. The two buttons are one
-   slab: a frame with cut pixel corners (no rounding), a divider, and a
-   hard ledge under it; each half lights up and presses in by itself.
-   ========================================================================== */
-.landing {
-  --tp: 0.045em;                                  /* one pixel of the letters */
-  --face: var(--ink);
-  --face-hot: var(--accent);
-  --outline: #0a0b16;
-  --depth: color-mix(in srgb, var(--border-strong) 80%, var(--outline));
-  --depth-far: color-mix(in srgb, var(--border-strong) 45%, var(--outline));
-  --depth-hot: var(--accent-ledge);
-  --depth-hot-far: color-mix(in srgb, var(--accent-ledge) 55%, var(--outline));
-  --edge: var(--outline);
-}
-:root:not([data-theme='dark']) .landing {
-  --outline: transparent;
-  --depth: var(--accent);
-  --depth-far: var(--accent-ledge);
-  --edge: color-mix(in srgb, var(--accent-ledge) 70%, var(--ink));
-}
-:root:not([data-theme='dark']) .landing .landing-claim em {
-  --outline: var(--ink);
-  --depth-hot: var(--accent-ledge);
-  --depth-hot-far: var(--accent-ledge);
-  --edge: var(--ink);
-}
-.landing-claim::after {
-  content: none;
-}
-:root .landing .landing-lit,
-:root .landing .landing-claim em {
-  background: none;
-  -webkit-background-clip: border-box;
-  background-clip: border-box;
-  filter: none;
-  color: var(--face);
-  text-shadow:
-    var(--tp) 0 0 var(--outline),
-    calc(var(--tp) * -1) 0 0 var(--outline),
-    0 var(--tp) 0 var(--outline),
-    0 calc(var(--tp) * -1) 0 var(--outline),
-    var(--tp) var(--tp) 0 var(--outline),
-    calc(var(--tp) * 2) calc(var(--tp) * 2) 0 var(--depth),
-    calc(var(--tp) * 3) calc(var(--tp) * 3) 0 var(--depth),
-    calc(var(--tp) * 4) calc(var(--tp) * 4) 0 var(--depth-far),
-    calc(var(--tp) * 5) calc(var(--tp) * 5) 0 var(--edge);
-}
-:root .landing .landing-claim em {
-  --depth: var(--depth-hot);
-  --depth-far: var(--depth-hot-far);
-  color: var(--face-hot);
-  will-change: transform;
-}
-.landing-claim {
-  letter-spacing: 0.01em;
-  /* room for the depth of the last line */
-  padding-bottom: 0.1em;
-}
-
-/* The slab: one frame around both buttons. */
-.landing-actions {
-  --frame: color-mix(in srgb, var(--border-strong) 85%, var(--ink));
-  --ledge-c: color-mix(in srgb, var(--border-strong) 40%, #05060d);
-  --ledge-h: 8px;
-  gap: var(--px);
-  background: var(--frame);
-  box-shadow:
-    0 calc(var(--px) * -1) 0 0 var(--frame),
-    calc(var(--px) * -1) 0 0 0 var(--frame),
-    var(--px) 0 0 0 var(--frame),
-    0 var(--px) 0 0 var(--frame),
-    0 calc(var(--px) + var(--ledge-h)) 0 0 var(--ledge-c),
-    0 calc(var(--px) + var(--ledge-h) + 18px) 30px -14px rgb(0 0 0 / 0.6);
-  margin-bottom: var(--ledge-h);
-}
-:root:not([data-theme='dark']) .landing-actions {
-  --frame: var(--ink);
-  --ledge-c: var(--ink);
-}
-:root .landing .landing-actions .btn {
-  --rest: 0px;
-  --up: 0px;
-  --edge: transparent;
-  min-height: 68px;
-  transform: none;
-  box-shadow:
-    inset 0 var(--px) 0 0 var(--bevel-hi),
-    inset 0 calc(var(--px) * -1) 0 0 var(--bevel-lo);
-  transition:
-    background-color var(--dur-2) var(--ease),
-    box-shadow 80ms linear;
-}
-:root .landing .landing-actions .btn > * {
-  transition: translate 80ms linear;
-}
-:root .landing .landing-actions .btn-primary {
-  --bevel-hi: color-mix(in srgb, var(--accent) 50%, #fff);
-  --bevel-lo: var(--accent-ledge);
-  background: var(--accent);
-  color: var(--accent-ink);
-}
-:root .landing .landing-actions .btn:not(.btn-primary) {
-  --bevel-hi: color-mix(in srgb, var(--paper-3) 60%, #fff 12%);
-  --bevel-lo: color-mix(in srgb, var(--paper-1) 70%, #000);
-  background: var(--paper-2);
-  color: var(--ink);
-}
-:root .landing .landing-actions .btn-primary:hover:not(:disabled):not([aria-disabled='true']) {
-  background: var(--accent-hover);
-}
-:root .landing .landing-actions .btn:not(.btn-primary):hover:not(:disabled):not([aria-disabled='true']) {
-  background: var(--paper-3);
-}
-/* A press: the half sinks in (dark at the top), its words go down. */
-:root .landing .landing-actions .btn:active:not(:disabled):not([aria-disabled='true']) {
-  transform: none;
-  box-shadow:
-    inset 0 var(--px) 0 0 var(--bevel-lo),
-    inset 0 calc(var(--px) * -1) 0 0 var(--bevel-hi);
-}
-:root .landing .landing-actions .btn:active:not(:disabled):not([aria-disabled='true']) > * {
-  translate: 0 2px;
-}
-:root .landing .landing-actions .btn:focus-visible {
-  outline: 3px solid var(--info);
-  outline-offset: calc(var(--px) + 4px);
-  z-index: 1;
-}
-@media (max-width: 560px) {
-  .landing-actions {
-    flex-direction: column;
-    width: min(100%, 360px);
-  }
-  :root .landing .landing-actions .btn {
-    min-height: 58px;
-  }
-}
-@media (min-width: 1280px) and (min-height: 720px) {
-  :root .landing .landing-actions .btn {
-    min-height: 76px;
-  }
-}
-
 /* Settings: square pixel corners, and the update check under About. */
 .menu-panel,
 .menu-panel .menu-card,
@@ -8348,71 +8017,209 @@ code {
   --px-bottom: var(--px-lo);
 }
 
-/* 4. The Home buttons: two buttons apart, the first one clearly first.
-   Same height, side by side, 20px between them; on a phone one under the
-   other, as wide as the claim. */
-.landing-actions {
-  gap: var(--s-5);
-  margin-bottom: 0;
-  background: none;
-  box-shadow: none;
+/* 4. The Home (a first visit), like the start screen of a game: the title,
+   the claim and a menu over the lake (src/kit/landscape.ts), and who made it
+   at the foot of the page.
+
+   One number gives every size: --u, the height of the title / 16. It follows
+   the smaller side of the window, so the same picture fits every window.
+     title 16u, claim 5u, button text 3u, foot 1.6u (never under 11px)
+     gaps  2u title-claim, 6u claim-menu, 3u between the buttons
+   The foot has its own row; the group is in the middle of the rest of the
+   page, so its middle is a little above the middle of the page. */
+.home.has-scene {
+  --u: clamp(3.25px, min(1.2vw, 1.02vh), 10px);
+  --scene-h: clamp(150px, 33%, 420px);
+  position: relative;
+  display: grid;
+  grid-template-rows: minmax(min-content, 1fr) auto;
+  min-height: 100%;
+  overflow: hidden;
 }
-:root .landing .landing-actions .btn {
-  min-height: 68px;
+/* Whole steps (the title grows by 4px): the pixels of the letters stay sharp. */
+@supports (width: round(down, 1px, 1px)) {
+  .home.has-scene {
+    --u: round(down, clamp(3.25px, min(1.2vw, 1.02vh), 10px), 0.25px);
+  }
+}
+.home:has(> .home-start).has-scene {
+  height: auto;
+}
+.home.has-scene .home-start {
+  position: relative;
+  z-index: 1;
+  min-height: 0;
+  align-content: center;
+  padding-block: var(--u);
+}
+.landing {
+  display: grid;
+  justify-items: center;
+  width: 100%;
+  text-align: center;
+}
+/* The title and the claim: one colour, a dark pixel outline, and steps of
+   depth down and to the right. --tp is one pixel of the letters. */
+.landing-title,
+.landing-claim {
+  --tp: 0.045em;
+  --face: var(--ink);
+  --outline: #0a0b16;
+  --depth: color-mix(in srgb, var(--border-strong) 80%, var(--outline));
+  --depth-far: color-mix(in srgb, var(--border-strong) 45%, var(--outline));
+  --edge: var(--outline);
+  margin: 0;
+  color: var(--face);
+  font-family: var(--font-display);
+  font-weight: var(--display-weight);
+  letter-spacing: 0.01em;
+  text-shadow:
+    var(--tp) 0 0 var(--outline),
+    calc(var(--tp) * -1) 0 0 var(--outline),
+    0 var(--tp) 0 var(--outline),
+    0 calc(var(--tp) * -1) 0 var(--outline),
+    var(--tp) var(--tp) 0 var(--outline),
+    calc(var(--tp) * 2) calc(var(--tp) * 2) 0 var(--depth),
+    calc(var(--tp) * 3) calc(var(--tp) * 3) 0 var(--depth),
+    calc(var(--tp) * 4) calc(var(--tp) * 4) 0 var(--depth-far),
+    calc(var(--tp) * 5) calc(var(--tp) * 5) 0 var(--edge);
+}
+:root:not([data-theme='dark']) :is(.landing-title, .landing-claim) {
+  --outline: transparent;
+  --depth: var(--accent);
+  --depth-far: var(--accent-ledge);
+  --edge: color-mix(in srgb, var(--accent-ledge) 70%, var(--ink));
+}
+.landing-title {
+  font-size: calc(var(--u) * 16);
+  line-height: 1;
+}
+/* The claim is small: one step of depth, so the words stay easy to read. */
+.landing-claim {
+  margin-top: calc(var(--u) * 2);
+  font-size: max(20px, calc(var(--u) * 5));
+  line-height: 1.2;
+  text-wrap: balance;
+  text-shadow:
+    var(--tp) 0 0 var(--outline),
+    calc(var(--tp) * -1) 0 0 var(--outline),
+    0 calc(var(--tp) * -1) 0 var(--outline),
+    var(--tp) var(--tp) 0 var(--outline),
+    calc(var(--tp) * 2) calc(var(--tp) * 2) 0 var(--depth);
+}
+/* The last words stay together, so a second line is never one word. */
+.landing-claim span {
+  white-space: nowrap;
+}
+/* The menu. The arrow is at the chosen item: the one under the pointer, or
+   the one with the focus, or the first. */
+.landing-menu {
+  display: grid;
+  gap: max(14px, calc(var(--u) * 3));
+  width: min(100% - 80px, max(250px, var(--u) * 54));
+  margin-top: max(20px, calc(var(--u) * 6));
+}
+.landing-item {
+  position: relative;
+  display: grid;
+}
+.landing-item::before {
+  content: '';
+  --a: var(--px);
+  position: absolute;
+  top: 50%;
+  right: calc(100% + var(--a) * 4);
+  width: calc(var(--a) * 5);
+  height: calc(var(--a) * 9);
+  margin-top: calc(var(--a) * -4.5);
+  background: var(--accent);
+  clip-path: polygon(0 0, 20% 0, 20% calc(var(--a) * 1), 40% calc(var(--a) * 1), 40% calc(var(--a) * 2), 60% calc(var(--a) * 2), 60% calc(var(--a) * 3), 80% calc(var(--a) * 3), 80% calc(var(--a) * 4), 100% calc(var(--a) * 4), 100% calc(var(--a) * 5), 80% calc(var(--a) * 5), 80% calc(var(--a) * 6), 60% calc(var(--a) * 6), 60% calc(var(--a) * 7), 40% calc(var(--a) * 7), 40% calc(var(--a) * 8), 20% calc(var(--a) * 8), 20% calc(var(--a) * 9), 0 calc(var(--a) * 9));
+  opacity: 0;
+  transform: translateX(calc(var(--a) * -2));
+  transition:
+    opacity var(--dur-2) var(--ease),
+    transform var(--dur-2) var(--ease);
+}
+:root:not([data-theme='dark']) .landing-item::before {
+  background: var(--ink);
+}
+.landing-menu:not(:has(.btn:hover)) .landing-item:has(.btn:focus)::before,
+.landing-menu:not(:has(.btn:hover, .btn:focus)) .landing-item:first-child::before,
+.landing-item:has(.btn:hover)::before {
+  opacity: 1;
+  transform: none;
+}
+:root .landing-menu .btn {
+  --n: var(--px);
+  justify-content: center;
+  min-height: max(46px, calc(var(--u) * 8));
+  padding: 0 calc(var(--u) * 3);
   border-color: var(--border-strong);
   box-shadow:
     inset 0 var(--n) 0 0 var(--px-top),
     inset 0 calc(var(--n) * -2) 0 0 var(--px-bottom) !important;
+  background: color-mix(in srgb, var(--paper-2) 92%, transparent);
+  color: var(--ink);
+  font-size: max(16px, calc(var(--u) * 3));
 }
-:root .landing .landing-actions .btn-primary {
-  padding-inline: var(--s-10);
+:root .landing-menu .btn-label {
+  white-space: nowrap;
+}
+:root .landing-menu .btn-primary {
   border-color: var(--accent-ledge);
   background: var(--accent);
   color: var(--accent-ink);
-  font-size: 22px;
 }
-:root .landing .landing-actions .btn:not(.btn-primary) {
-  padding-inline: var(--s-8);
-  background: color-mix(in srgb, var(--paper-2) 82%, transparent);
-  color: var(--ink);
-  font-size: 19px;
-}
-:root .landing .landing-actions .btn-primary:hover:not(:disabled) {
-  background: var(--accent-hover);
-}
-:root .landing .landing-actions .btn:not(.btn-primary):hover:not(:disabled) {
+:root .landing-menu .btn:hover {
   border-color: var(--ink-3);
   background: var(--paper-3);
 }
-:root .landing .landing-actions .btn:active:not(:disabled) {
+:root .landing-menu .btn-primary:hover {
+  border-color: var(--accent-ledge);
+  background: var(--accent-hover);
+}
+:root .landing-menu .btn:active {
   box-shadow:
     inset 0 calc(var(--n) * 2) 0 0 var(--px-top),
     inset 0 calc(var(--n) * -1) 0 0 var(--px-bottom) !important;
 }
-:root .landing .landing-actions .btn:active:not(:disabled) > * {
+:root .landing-menu .btn:active > * {
   translate: 0 2px;
 }
-:root .landing .landing-actions .btn:focus-visible {
-  outline: none;
+:root .landing-menu .btn:focus-visible {
   border-color: var(--info);
 }
-@media (min-width: 1280px) and (min-height: 720px) {
-  :root .landing .landing-actions .btn {
-    min-height: 76px;
-  }
+/* Who made it: a small box with room on every side. */
+.landing-foot {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  justify-content: center;
+  padding: max(12px, calc(var(--u) * 2));
 }
-@media (max-width: 560px) {
-  .landing-actions {
-    gap: var(--s-3);
-  }
-  :root .landing .landing-actions .btn {
-    min-height: 60px;
-  }
-  :root .landing .landing-actions .btn-primary,
-  :root .landing .landing-actions .btn:not(.btn-primary) {
-    padding-inline: var(--s-5);
-    font-size: 18px;
-  }
+.landing-made {
+  --n: var(--px-s) !important;
+  margin: 0;
+  padding: 0.5em 0.9em 0.6em;
+  background: var(--paper-2);
+  color: var(--ink-2);
+  font: 400 max(11px, calc(var(--u) * 1.6)) / 1 var(--font-tiny);
+  letter-spacing: 0.04em;
+}
+/* The entrance: the title, the claim, then the menu rise and fade in. */
+.landing > * {
+  animation: zp-rise 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.landing > .landing-claim {
+  animation-delay: 0.1s;
+}
+.landing > .landing-menu {
+  animation-delay: 0.18s;
+}
+:root[data-motion='reduced'] .landing > *,
+:root[data-motion='reduced'] .landing-item::before {
+  animation: none;
+  transition: none;
 }
 
 /* 5. The sidebar: the same frame and corners as every box. */

@@ -83,22 +83,38 @@ export function mountHome(root: HTMLElement, view: 'start' | 'course' = 'start')
     ];
   }
 
-  /** A first visit: the claim and the way in, over the pixel scene of the lake. */
+  /** A first visit: the start screen, over the pixel scene of the lake. */
   function welcome(): HTMLElement[] {
-    // Two parts, each with its own soft light: one light over the whole title
-    // and a moving word inside it made Chromium draw the word twice.
-    const claim = h('h1', { class: 'landing-claim' }, h('span', { class: 'landing-lit' }, 'Code your first program'), ' ', h('em', null, 'today.'));
-    const start = current
-      ? h('a', { class: 'btn btn-primary btn-big', href: `#/lesson/${current.id}` }, h('span', { class: 'btn-label' }, 'Start the first lesson'), icon('right', 20))
-      : null;
+    const item = (primary: boolean, href: string, label: string): HTMLElement =>
+      h('div', { class: 'landing-item' }, h('a', { class: `btn btn-big${primary ? ' btn-primary' : ''}`, href }, h('span', { class: 'btn-label' }, label)));
     return [
       h(
         'section',
         { class: 'landing' },
-        claim,
-        h('div', { class: 'landing-actions' }, start, h('a', { class: 'btn btn-big', href: '#/course' }, h('span', { class: 'btn-label' }, 'See the course'))),
+        h('h1', { class: 'landing-title' }, 'ZeroPy'),
+        h('p', { class: 'landing-claim' }, 'Every coder starts ', h('span', null, 'at level zero')),
+        h('nav', { class: 'landing-menu', 'aria-label': 'Start' }, current ? item(true, `#/lesson/${current.id}`, 'Start the first lesson') : null, item(false, '#/course', 'See the course')),
       ),
     ];
+  }
+
+  /** The menu of the start screen: the arrow keys move through it. */
+  function menuKeys(event: KeyboardEvent): void {
+    if (event.ctrlKey || event.altKey || event.metaKey || event.shiftKey || event.defaultPrevented) return;
+    const links = [...root.querySelectorAll<HTMLElement>('.landing-menu .btn')];
+    const now = document.activeElement;
+    const at = links.indexOf(now as HTMLElement);
+    // Elsewhere (the sidebar, Settings) the arrow keys are not for the menu.
+    if (links.length === 0 || (at < 0 && now && now !== document.body)) return;
+    const step = { ArrowDown: 1, ArrowUp: -1 }[event.key];
+    let to = -1;
+    if (event.key === 'Home') to = 0;
+    else if (event.key === 'End') to = links.length - 1;
+    // The arrow is at the first item before anything has the focus.
+    else if (step) to = (Math.max(at, 0) + step + links.length) % links.length;
+    if (to < 0) return;
+    event.preventDefault();
+    links[to].focus();
   }
 
   /** A lesson as a row: its name, its state, and the way in. */
@@ -235,12 +251,14 @@ export function mountHome(root: HTMLElement, view: 'start' | 'course' = 'start')
   const scene = view === 'start' && !anyProgress ? landscape() : null;
   if (scene) {
     page.classList.add('has-scene');
-    page.append(scene.el);
+    page.append(h('footer', { class: 'landing-foot' }, h('p', { class: 'landing-made px-box' }, 'Made by Prafix')), scene.el);
+    document.addEventListener('keydown', menuKeys);
   }
   root.replaceChildren(page);
   place(page.querySelectorAll('[data-enter]'));
 
   return () => {
+    document.removeEventListener('keydown', menuKeys);
     scene?.dispose();
   };
 }
